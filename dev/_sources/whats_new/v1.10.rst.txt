@@ -59,16 +59,24 @@ Changed models
   affecting the result depending on the requested percentiles).
   By :user:`Arthur Lacote <cakedev0>`. :pr:`34928`
 
+- The k-means++ initialization of :class:`cluster.KMeans`,
+  :class:`cluster.MiniBatchKMeans`, :class:`cluster.BisectingKMeans` and
+  :func:`cluster.kmeans_plusplus` now accumulates the sampling probabilities in
+  float64 for float32 data. For float32 data and a fixed `random_state`, the
+  selected initial centers, and hence the fitted clusters, may differ from
+  previous versions. On float64 data, they are unchanged up to rare rounding
+  differences.
+  By :user:`Arthur Lacote <cakedev0>`. :pr:`35140`
+
 Changes impacting many modules
 ------------------------------
 
-- |Efficiency| Hot-loop NaN checks in :mod:`sklearn.tree` and
-  :mod:`sklearn.ensemble` (histogram gradient boosting) now use a
-  scikit-learn-local, always-inlined `isnan` helper instead of
-  `libc.math.isnan()`, avoiding a non-inlined libm call on platforms/libc
-  versions where the compiler cannot inline it (notably affecting fit
-  performance of :class:`ensemble.ExtraTreesRegressor` and
-  :class:`ensemble.ExtraTreesClassifier` on some conda-forge builds).
+- |Efficiency| The checks for missing values (NaN) in the inner loops of :mod:`sklearn.tree` and
+  of the tree-based estimators of :mod:`sklearn.ensemble` are now always inlined.
+  This makes these estimators faster on builds where the `isnan` function of the
+  C library was not inlined by the compiler, e.g. the Linux packages of conda-forge.
+  The speed-up is most notable when fitting :class:`ensemble.ExtraTreesRegressor`
+  and :class:`ensemble.ExtraTreesClassifier`.
   By :user:`Arthur Lacote <cakedev0>`. :pr:`34876`
 
 - |Fix| :func:`inspection.partial_dependence` no longer returns incorrect values for
@@ -103,14 +111,14 @@ See :ref:`array_api` for more details.
   By :user:`Josef Affourtit <jaffourt>`. :pr:`32626`
 
 - |Feature| :func:`sklearn.metrics.roc_auc_score` and :func:`sklearn.metrics.auc`
-  now support array API-compatible inputs.
+  now support array API compatible inputs.
   By :user:`Virgil Chan <virchan>`. :pr:`33200`
 
 - |Feature| :class:`covariance.LedoitWolf` now supports array API compatible inputs.
-  By :user:`Tim Head <betatim>` :pr:`33573`
+  By :user:`Tim Head <betatim>`. :pr:`33573`
 
 - |Feature| :class:`covariance.OAS` now supports array API compatible inputs.
-  By :user:`Bruno Aristimunha <bruAristimunha>` :pr:`33600`
+  By :user:`Bruno Aristimunha <bruAristimunha>`. :pr:`33600`
 
 - |Feature| :class:`linear_model.LogisticRegressionCV` now supports array API compatible inputs
   with `solver="lbfgs"` and `solver="newton-cg"` and when the underlying scoring
@@ -123,12 +131,6 @@ See :ref:`array_api` for more details.
 - |Feature| :func:`sklearn.metrics.cluster.contingency_matrix` now supports array API
   compatible inputs.
   By :user:`Yaroslav Korobko <Tialo>` and :user:`Omar Salman <OmarManzoor>`. :pr:`34785`
-
-- |Feature| :class:`linear_model.Ridge` and :class:`linear_model.RidgeClassifier` now support
-  `solver="cholesky"` with array API compatible inputs. `solver="auto"` now resolves
-  to `"cholesky"` for these inputs, like for NumPy inputs, instead of `"svd"` with a
-  warning.
-  By :user:`Arthur Lacote <cakedev0>`. :pr:`35418`
 
 - |Efficiency| :func:`metrics.pairwise.euclidean_distances`,
   :func:`metrics.pairwise.cosine_distances` and
@@ -146,10 +148,25 @@ See :ref:`array_api` for more details.
   :func:`sklearn.metrics.cohen_kappa_score`.
   By :user:`Lucy Liu <lucyleeow>`. :pr:`34442`
 
+- |Enhancement| :class:`discriminant_analysis.LinearDiscriminantAnalysis` now supports array
+  API inputs where `y` is from a different namespace or device than `X`,
+  including string labels.
+  By :user:`Kiyarash Fazeli <Fazel94>`. :pr:`34475`
+
+- |Enhancement| :class:`linear_model.PoissonRegressor` now accepts `y` and `sample_weight`
+  from a different array API namespace or device than `X`.
+  By :user:`Amineh Dadsetan <aminehd>`. :pr:`34480`
+
 - |Enhancement| :class:`linear_model.LogisticRegression` and :class:`linear_model.PoissonRegressor`
   now support array API compatible inputs with `solver="newton-cg"`.
   By :user:`Christian Lorentzen <lorentzenchr>` and :user:`Omar Salman <OmarManzoor>`.
   :pr:`34412` and :pr:`35050`
+
+- |Enhancement| :class:`linear_model.Ridge` and :class:`linear_model.RidgeClassifier` now support
+  `solver="cholesky"` with array API compatible inputs. `solver="auto"` now resolves
+  to `"cholesky"` for these inputs, like for NumPy inputs, instead of `"svd"` with a
+  warning.
+  By :user:`Arthur Lacote <cakedev0>`. :pr:`35418`
 
 - |Fix| :class:`model_selection.GridSearchCV`, :class:`model_selection.RandomizedSearchCV`,
   :func:`model_selection.cross_validate` and :func:`model_selection.cross_val_score`
@@ -164,25 +181,16 @@ See :ref:`array_api` for more details.
   (e.g., PyTorch).
   By :user:`Lucy Liu <lucyleeow>`. :pr:`33778`
 
-- |Fix| Fixes support when `average="samples"` and `sample_weight` is an array from a
-  namespace or device different from `y_pred`, for:
+- |Fix| Fixed the case where `average="samples"` and `sample_weight` is an array from a
+  namespace or device different from that of `y_pred`, for:
   :func:`sklearn.metrics.precision_recall_fscore_support`,
-  :func:`sklearn.metrics.recall`,
-  :func:`sklearn.metrics.precision`,
+  :func:`sklearn.metrics.recall_score`,
+  :func:`sklearn.metrics.precision_score`,
   :func:`sklearn.metrics.f1_score`,
   :func:`sklearn.metrics.fbeta_score`.
-  Also fixes several bugs in array API compliance of
+  Also fixed several bugs in array API compliance of
   :func:`sklearn.metrics.roc_curve`.
   By :user:`Lucy Liu <lucyleeow>`. :pr:`34442`
-
-- |Fix| :class:`discriminant_analysis.LinearDiscriminantAnalysis` now supports array
-  API inputs where `y` is from a different namespace or device than `X`,
-  including string labels.
-  By :user:`Kiyarash Fazeli <Fazel94>`. :pr:`34475`
-
-- |Fix| :class:`linear_model.PoissonRegressor` now accepts `y` and `sample_weight`
-  from a different array API namespace or device than `X`.
-  By :user:`Amineh Dadsetan <aminehd>`. :pr:`34480`
 
 - |Fix| Fixed classification metrics to accept pandas labels when array API dispatch
   is enabled and predictions are from a different array API namespace or
@@ -208,7 +216,7 @@ more details.
 
 - |Feature| Added support for auto-requesting metadata through
   ``set_config(enable_metadata_auto_requests=True)``. This enables automatic routing of
-  common metadata like ``sample_weight``, or ``X_val``. :term:`Consumers <consumer>`
+  common metadata like ``sample_weight`` or ``X_val``. :term:`Consumers <consumer>`
   (estimators, scorers, and CV splitters) and consuming :term:`routers <router>` can now
   define which metadata requests to set automatically via the ``add_auto_request``
   method, which complements the existing class-level defaults set through
@@ -234,10 +242,9 @@ more details.
 - |Feature| :class:`~ensemble.BaggingClassifier`, :class:`~ensemble.BaggingRegressor`,
   :class:`~ensemble.IsolationForest` and :class:`~multiclass.OutputCodeClassifier` now
   expose their own `sample_weight` consumption via `add_self_request` and auto-request
-  `sample_weight` on their methods (`fit` and / or `score`) when metadata routing and
+  `sample_weight` on their methods (`fit` and/or `score`) when metadata routing and
   auto-requests are enabled via :func:`~sklearn.set_config`.
-  By :user:`Stefanie Senger
-  <StefanieSenger>`. :pr:`35095`
+  By :user:`Stefanie Senger <StefanieSenger>`. :pr:`35095`
 
 - |Feature| Scorers created with :func:`~metrics.make_scorer` and
   :func:`~metrics.get_scorer` auto-request `sample_weight` when the underlying
@@ -262,8 +269,8 @@ Callbacks
   By :user:`Jérémie du Boisberranger <jeremiedbb>` and
   :user:`Olivier Grisel <ogrisel>`. :pr:`34856` and :pr:`34870`
 
-- |API| In :class:`callback.ScoringMonitor`, the option to provide `scoring=None` to have the
-  default scorer of the estimator has been removed.
+- |API| :class:`callback.ScoringMonitor` no longer accepts `scoring=None`, which used the
+  default scorer of the estimator. A scoring must now be specified explicitly.
   By :user:`François Paugam <FrancoisPgm>`. :pr:`34590`
 
 - |API| The `__iter__` method of :class:`callback.CallbackContext`, which yielded the context
@@ -274,12 +281,12 @@ Callbacks
 :mod:`sklearn.calibration`
 --------------------------
 
-- |Feature| :func:`calibration.calibration_curve`,
+- |Enhancement| :func:`calibration.calibration_curve`,
   :meth:`calibration.CalibrationDisplay.from_estimator`, and
   :meth:`calibration.CalibrationDisplay.from_predictions` now support
   ``n_bins="cube_root"``. This option sets the number of bins to
   ``ceil(n_samples**(1/3))``.
-  By :user:`Zeyu Sun <zeyusun>` :pr:`33856`
+  By :user:`Zeyu Sun <zeyusun>`. :pr:`33856`
 
 - |Fix| :class:`calibration.CalibratedClassifierCV` with ``method="sigmoid"`` now converts
   :term:`predict_proba` outputs to logits (`log(p/(1-p))`) before calibration instead
@@ -303,7 +310,7 @@ Callbacks
   :meth:`calibration.CalibrationDisplay.from_estimator`, and
   :meth:`calibration.CalibrationDisplay.from_predictions` will change the
   default `strategy` to `'quantile'`, starting from version 1.12.
-  By :user:`Antoine Baker <antoinebaker>` :pr:`33908`
+  By :user:`Antoine Baker <antoinebaker>`. :pr:`33908`
 
 - |API| :func:`calibration.calibration_curve`,
   :meth:`calibration.CalibrationDisplay.from_estimator`, and
@@ -332,9 +339,9 @@ Callbacks
   By :user:`Chris Boseak <cboseak>`. :pr:`34872`
 
 - |Efficiency| The k-means++ initialization of :class:`cluster.KMeans`,
-  :class:`cluster.MiniBatchKMeans` and :func:`cluster.kmeans_plusplus` is now
-  much faster, in particular with many threads. For a given `random_state`, the
-  selected centers are different than in previous versions.
+  :class:`cluster.MiniBatchKMeans`, :class:`cluster.BisectingKMeans` and
+  :func:`cluster.kmeans_plusplus` is now much faster, in particular with many
+  threads.
   By :user:`Arthur Lacote <cakedev0>`. :pr:`35140`
 
 - |Efficiency| :class:`cluster.KMeans` and :func:`cluster.k_means` are now faster and use
@@ -378,9 +385,11 @@ Callbacks
   This mainly benefits deeper trees, which are not the primary use case for gradient
   boosting but can appear in grid searches. For very deep trees, this can speed up
   training by up to a factor of 20.
-  By :user:`Arthur Lacote <cakedev0>` :pr:`32911`
+  By :user:`Arthur Lacote <cakedev0>`. :pr:`32911`
 
-- |Efficiency| Fitting in :class:`sklearn.ensemble.HistGradientBoostingClassifier` and :class:`sklearn.ensemble.HistGradientBoostingRegressor` was optimized to be faster, by speeding up assignment of bins.
+- |Efficiency| Fitting :class:`sklearn.ensemble.HistGradientBoostingClassifier` and
+  :class:`sklearn.ensemble.HistGradientBoostingRegressor` is now faster thanks to a
+  faster assignment of bins.
   By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34194`
 
 - |Efficiency| Improved the performance of binning in
@@ -391,19 +400,21 @@ Callbacks
   By :user:`Arthur Lacote <cakedev0>`. :pr:`34248`
 
 - |Efficiency| Prediction in :class:`sklearn.ensemble.HistGradientBoostingClassifier` and
-  :class:`sklearn.ensemble.HistGradientBoostingRegressor` is faster when using categoricals
-  via parameter `categorical_features`.
+  :class:`sklearn.ensemble.HistGradientBoostingRegressor` is faster when using
+  categorical features via the parameter `categorical_features`.
   By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34486`
 
 - |Efficiency| Training :class:`sklearn.ensemble.RandomForestClassifier` and
   :class:`sklearn.ensemble.RandomForestRegressor` on sparse data is now faster.
   By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34586`
 
-- |Efficiency| Parallelism in :class:`sklearn.ensemble.BaggingClassifier` and :class:`sklearn.ensemble.BaggingRegressor` now uses threads in some cases where this is faster than the default process pool.
-  By :user:`Itamar Turner-Trauring <itamarst>` :pr:`35044`
+- |Efficiency| Parallelism in :class:`sklearn.ensemble.BaggingClassifier` and
+  :class:`sklearn.ensemble.BaggingRegressor` now uses threads in some cases where
+  this is faster than the default process pool.
+  By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`35044`
 
 - |Efficiency| Fitting :class:`ensemble.HistGradientBoostingClassifier` and
-  :class:`ensemble.HistGradientBoostingRegressor` was speedup by up to about 10% by
+  :class:`ensemble.HistGradientBoostingRegressor` was sped up by up to about 10% by
   avoiding memory copies of gradients and hessians.
   By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`35386`
 
@@ -454,8 +465,9 @@ Callbacks
 :mod:`sklearn.gaussian_process`
 -------------------------------
 
-- |Efficiency| :class:`gaussian_process.GaussianProcessRegressor` now performs the
-  hyperparameter search in parallel using `joblib`.
+- |Efficiency| :class:`gaussian_process.GaussianProcessRegressor` has a new parameter `n_jobs`
+  to run the restarts of the hyperparameter optimizer in parallel when
+  `n_restarts_optimizer > 0`.
   By :user:`Michelle Laurenti <michelle-laurenti>`. :pr:`34547`
 
 :mod:`sklearn.impute`
@@ -476,18 +488,18 @@ Callbacks
 :mod:`sklearn.inspection`
 -------------------------
 
-- |API| The parameter `multiclass_colors` was deprecated in favour of `target_colors` in
-  :class:`inspection.DecisionBoundaryDisplay`. The attribute `multiclass_colors_` was
-  also renamed to `target_colors_`. Now they can be used for binary problems as well
-  without causing confusion (which will be added in a follow-up PR).
+- |API| The parameter `multiclass_colors` of :class:`inspection.DecisionBoundaryDisplay` is
+  deprecated in favour of `target_colors`, and the attribute `multiclass_colors_` is
+  deprecated in favour of `target_colors_`. The old names will be removed in 1.12.
+  The new names no longer suggest that the colors only apply to multiclass problems.
   By :user:`Anne Beyer <AnneBeyer>`. :pr:`34092`
 
 :mod:`sklearn.isotonic`
 -----------------------
 
-- |Efficiency| :class:`isotonic.IsotonicRegression` is now faster to fit by up to a factor of 3 or more on
-  large data. This is made possible by using numpy's fast sorting functions
-  and only (arg-) sorting `X` instead of a `np.lexsort` on `X` and `y`.
+- |Efficiency| :class:`isotonic.IsotonicRegression` is now faster to fit, by a factor of 3 or more
+  on large data. This is achieved by using NumPy's fast sorting functions and by
+  only (arg)sorting `X` instead of calling `np.lexsort` on `X` and `y`.
   By :user:`Arthur Lacote <cakedev0>`. :pr:`35422`
 
 :mod:`sklearn.linear_model`
@@ -496,13 +508,13 @@ Callbacks
 - |MajorFeature| The generalized linear models (GLM) :class:`linear_model.GammaRegressor`,
   :class:`linear_model.PoissonRegressor` and :class:`linear_model.TweedieRegressor`
   are now able to fit L1 (Lasso) and Elastic-Net penalties with the new parameter
-  `l1_ratio` together with the 2 new solvers `"newton-cd"` and `"newton-cd-gram"`.
+  `l1_ratio` together with the two new solvers `"newton-cd"` and `"newton-cd-gram"`.
   These new solvers are also available for :class:`linear_model.LogisticRegression`.
   They are based on the Newton solver infrastructure introduced for `"newton-cholesky"`
   and take advantage of the already available and fast (e.g. via gap safe screening
-  rules) coordinate descent solvers of :class:`ElasticNet`.
+  rules) coordinate descent solvers of :class:`linear_model.ElasticNet`.
 
-  - `"newton-cd-gram"` constructs the full Hessian (gram) matrix and then uses
+  - `"newton-cd-gram"` constructs the full Hessian (Gram) matrix and then uses
     `ElasticNet(precompute=True)` as the inner solver. It is a good choice for
     `n_samples >> n_features` (at least whenever `l1_ratio > 0`).
   - `"newton-cd"` avoids constructing the full Hessian matrix, but formulates the
@@ -513,7 +525,22 @@ Callbacks
     `ElasticNet(precompute=False)` on it. It is a good choice for
     `n_features > n_samples` (at least whenever `l1_ratio > 0`).
 
-    By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`34561`, :pr:`34377`, :pr:`34523`. :pr:`34681`
+  By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`34561`, :pr:`34377`, :pr:`34523`. :pr:`34681`
+
+- |Efficiency| :class:`linear_model.ElasticNetCV`, :class:`linear_model.LassoCV` and
+  :class:`linear_model.MultiTaskElasticNetCV` as well as :func:`linear_model.enet_path`
+  and :func:`linear_model.lasso_path` are now faster. The (relative) speed-up is larger
+  for lower convergence requirements (larger values of `tol`) and is achieved by
+  avoiding recalculating the residuals and column norms of `X` for each penalty `alpha`
+  along the path.
+  By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`34572`
+
+- |Efficiency| :class:`linear_model.ElasticNetCV`, :class:`linear_model.LassoCV` and
+  :class:`linear_model.MultiTaskElasticNetCV` now avoid prematurely converting `X` to
+  an F-contiguous array or a sparse CSC array because the inner cross-validation takes
+  subsamples of `X`, which then need the same conversion again anyway. This avoids
+  memory copies of `X`.
+  By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`34613`
 
 - |Efficiency| All solvers of :class:`linear_model.LogisticRegressionCV` are now faster on
   free-threaded Python when using parallelism. The only exceptions are ``"sag"``
@@ -525,21 +552,6 @@ Callbacks
   This is the same Newton conjugate gradient solver, a.k.a. truncated Newton, that is
   already available with :class:`linear_model.LogisticRegression`.
   By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`33759`
-
-- |Enhancement| :class:`linear_model.ElasticNetCV`, :class:`linear_model.LassoCV` and
-  :class:`linear_model.MultiTaskElasticNetCV` as well as :func:`linear_model.enet_path`
-  and :func:`linear_model.lasso_path` are now faster. The (relative) speed-up is larger
-  for lower convergence requirements (larger values of `tol`) and is achieved by
-  avoiding recalculating the residuals and column norms of `X` for each penalty `alpha`
-  along the path.
-  By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`34572`
-
-- |Enhancement| :class:`linear_model.ElasticNetCV`, :class:`linear_model.LassoCV` and
-  :class:`linear_model.MultiTaskElasticNetCV` now avoid prematurely converting `X` to
-  an F-contiguous array or a sparse CSC array because the inner cross validation takes
-  subsamples of `X` which then need the same conversion again, anyway. This avoids
-  memory copies of `X`.
-  By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`34613`
 
 - |Fix| The `solver="newton-cg"` for :class:`linear_model.LogisticRegression`,
   :class:`linear_model.PoissonRegressor` and other GLMs is now more robust. Many
@@ -584,47 +596,49 @@ Callbacks
   - `alpha=1.0` for `LogisticRegression`, meaning it is the same default as `C=1.0`.
   - `alphas=10` for `LogisticRegressionCV`, meaning it is the same default as `Cs=10`.
 
-  This means that the defaults result in the same models as before (up to floating point
+  This means that the defaults result in the same models as before (up to floating-point
   precision).
 
-  With this change the penalty parameter of most linear models is `alpha`, the larger
-  its value the stronger the penalty. For L2-penalties, the parametrization is
+  With this change, the penalty parameter of most linear models is `alpha`: the larger
+  its value, the stronger the penalty. For L2-penalties, the parametrization is
   similar to :class:`linear_model.Ridge` where the penalty gets weaker the larger the
   training dataset (by a factor of `1/n_samples`).
 
-  For :class:`linear_model.LogisticRegressionCV`, also the attributes `C_` and `Cs_`
-  are deprecated. Use the new attributes `alpha_` and `alphas_` instead.
+  For :class:`linear_model.LogisticRegressionCV`, the attributes `C_` and `Cs_`
+  are deprecated as well. Use the new attributes `alpha_` and `alphas_` instead.
   By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`32042`
 
-- |API| The `solver="liblinear"` as well as its two related parameters `dual` and
+- |API| The `solver="liblinear"`, as well as its two related parameters `dual` and
   `intercept_scaling`, are deprecated for :class:`linear_model.LogisticRegression` and
-  :class:`linear_model.LogisticRegressionCV`. Instead, particularly for L1 and
-  ElasticNet penalties, the newly introduced `"newton-cd"` and `"newton-cd-gram"`
-  solvers are recommended replacements.
+  :class:`linear_model.LogisticRegressionCV` and will be removed in version 1.12.
+  The newly introduced `"newton-cd"` and `"newton-cd-gram"` solvers are the
+  recommended replacements, particularly for L1 and ElasticNet penalties.
   Note also that liblinear is the only solver that does not support the multinomial
-  loss for multiclass problems and we vendor a very old version of it.
+  loss for multiclass problems and that we vendor a very old version of it.
   By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`35067`
 
-- |API| For a better user experience the following estimators got a new option
+- |API| For a better user experience, the following estimators got a new option
   `solver="auto"`:
 
   - :class:`linear_model.LogisticRegression`
   - :class:`linear_model.LogisticRegressionCV`
   - :class:`linear_model.GammaRegressor`
   - :class:`linear_model.PoissonRegressor`
-  - :class:`linear_model.TweedieRegressor`.
+  - :class:`linear_model.TweedieRegressor`
 
   The new option `"auto"` is set as the default. The idea is to select a solver that
   works no matter which `l1_ratio` is chosen. For pure L2-penalties or no penalty,
-  the behavior stays unchanged and `"lbfgs"` is selected. Note that the selection of
-  `"auto"` might change in future versions without deprecation.
+  the behavior stays unchanged and `"lbfgs"` is selected. For `l1_ratio > 0`,
+  `"newton-cd-gram"` is selected if `n_samples >= n_features` and `"newton-cd"`
+  otherwise. Note that the selection of `"auto"` might change in future versions
+  without deprecation.
 
   To record which solver was selected, the attribute `solver_` was also added.
   By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`35110`
 
 - |API| The parameter `use_legacy_attributes` of :class:`linear_model.LogisticRegressionCV`
   is deprecated and will be removed in version 1.12. The default value changed from
-  True to False.
+  `True` to `False`.
   By :user:`Christian Lorentzen <lorentzenchr>`. :pr:`35120`
 
 :mod:`sklearn.manifold`
@@ -633,7 +647,7 @@ Callbacks
 - |Fix| Fixed a segmentation fault in :class:`manifold.TSNE` when ``init="pca"``
   is used with input data having zero variance (constant values), which
   now falls back to random initialization.
-  By :user:`Nandan <nandan2003>` :pr:`32789`
+  By :user:`Nandan <nandan2003>`. :pr:`32789`
 
 - |Fix| :class:`manifold.SpectralEmbedding` and :class:`cluster.SpectralClustering` no
   longer raise a ``ValueError`` about 64-bit sparse indices when fitted under
@@ -650,7 +664,11 @@ Callbacks
   :class:`neighbors.NearestNeighbors`.
   By :user:`Roman Yurchak <rth>`. :pr:`34277`
 
-- |Enhancement| :func:`~metrics.confusion_matrix_at_thresholds`, :func:`~metrics.roc_curve`,
+- |Fix| Fixed :func:`metrics.average_precision_score` to handle list-type `y_score` for
+  multiclass data.
+  By :user:`Lucy Liu <lucyleeow>`. :pr:`34083`
+
+- |Fix| :func:`~metrics.confusion_matrix_at_thresholds`, :func:`~metrics.roc_curve`,
   :func:`~metrics.precision_recall_curve`, :func:`~metrics.det_curve`, and
   :func:`~metrics.roc_auc_score` now use exact integer cumulative sums for
   unweighted inputs (``sample_weight=None``), preventing floating-point
@@ -658,13 +676,9 @@ Callbacks
   datasets exceeding :math:`2^{24}` samples.
   By :user:`Kaynup <Kaynup>`. :pr:`34817`
 
-- |Fix| Fixed :func:`metrics.average_precision_score` to handle list-type `y_score` for
-  multiclass data.
-  By :user:`Lucy Liu <lucyleeow>`. :pr:`34083`
-
 - |API| The default value of the `average` parameter of
-  :func:`metrics.precision_recall_fscore_support` will change from `None` to `"binary"` in
-  version 1.12.
+  :func:`metrics.precision_recall_fscore_support` will change from `None` to
+  `"binary"` in version 1.12.
   By :user:`François Paugam <FrancoisPgm>`. :pr:`34190`
 
 - |API| In :class:`metrics.DetCurveDisplay` the `estimator_name` parameter is deprecated in
@@ -672,7 +686,7 @@ Callbacks
   :meth:`metrics.DetCurveDisplay.plot`, :meth:`metrics.DetCurveDisplay.from_estimator`
   and :meth:`metrics.DetCurveDisplay.from_predictions` is also deprecated in favour of
   `curve_kwargs` and will be removed in 1.12.
-  By :user:`AnneBeyer`. :pr:`34443`
+  By :user:`Anne Beyer <AnneBeyer>`. :pr:`34443`
 
 :mod:`sklearn.mixture`
 ----------------------
@@ -704,25 +718,33 @@ Callbacks
 ------------------------
 
 - |Feature| :class:`neighbors.NeighborhoodComponentsAnalysis` now supports sparse
-  input matrices for ``init`` in ``['pca', 'random', 'identity']``. By
-  :user:`Arturo Amor <ArturoAmorQ>`. :pr:`34122`
+  input matrices for ``init`` in ``['pca', 'random', 'identity']``.
+  By :user:`Arturo Amor <ArturoAmorQ>`. :pr:`34122`
+
+- |Efficiency| :class:`sklearn.neighbors.KNeighborsClassifier` is now faster when running with
+  multiple threads. The statistics returned from
+  :class:`sklearn.neighbors.BallTree` and :class:`sklearn.neighbors.KDTree` are no
+  longer reset on each query, and are no longer incorrect when the tree is used from
+  multiple threads.
+  By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34187`
 
 - |Efficiency| :meth:`neighbors.KNeighborsRegressor.predict` is now faster for regression with
   many output targets.
   By :user:`Roman Yurchak <rth>`. :pr:`34277`
 
-* |Efficiency| :class:`sklearn.neighbors.KNeighborsClassifier` is now faster when running with multiple threads. The statistics returned from :class:`sklearn.neighbors.BallTree` and :class:`sklearn.neighbors.KDTree` no longer reset on each query, and are no longer incorrect when the tree is used from multiple threads.
-  By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34187`
-
-* |Efficiency| :class:`sklearn.neighbors.KNeighborsClassifier` is now faster when fitting when used with :class:`sklearn.neighbors.BallTree` or :class:`sklearn.neighbors.KDTree`.
+- |Efficiency| Fitting :class:`sklearn.neighbors.KNeighborsClassifier` is now faster when used
+  with :class:`sklearn.neighbors.BallTree` or :class:`sklearn.neighbors.KDTree`.
   By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34564`
 
-* |Efficiency| :class:`sklearn.neighbors.KDTree` is now faster for most distance metrics, so for example :class:`sklearn.neighbors.KNeighborsClassifier` has faster fitting and prediction when using kdtrees.
+- |Efficiency| :class:`sklearn.neighbors.KDTree` is now faster for most distance metrics. For
+  example, :class:`sklearn.neighbors.KNeighborsClassifier` has faster fitting and
+  prediction when using a KD-tree.
   By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`35045`
 
 - |API| Getting statistics and number of calls from :class:`sklearn.neighbors.BallTree` and
   :class:`sklearn.neighbors.KDTree` is deprecated. The relevant APIs will be removed in
-  version 1.12. :pr:`34242`
+  version 1.12.
+  By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`34242`
 
 :mod:`sklearn.neural_network`
 -----------------------------
@@ -734,13 +756,20 @@ Callbacks
 :mod:`sklearn.pipeline`
 -----------------------
 
-- |Fix| The default value for the `transform_input` parameter of :class:`pipeline.Pipeline`
+- |API| The default value for the `transform_input` parameter of :class:`pipeline.Pipeline`
   was changed from `None` to `("X_val",)` so that the validation set, when passed to
-  :term:`fit`, is always transformed alongside `X`, to prevent easy to miss mistakes.
+  :term:`fit`, is always transformed alongside `X`, to prevent easy-to-miss mistakes.
   By :user:`Jérémie du Boisberranger <jeremiedbb>`. :pr:`34263`
 
 :mod:`sklearn.preprocessing`
 ----------------------------
+
+- |Feature| :class:`preprocessing.QuantileTransformer` can now handle sample weight values
+  by subsampling using sample weights if subsampling is enabled or otherwise using
+  a weighted percentile method. The default method of calculating percentiles for both
+  weighted and unweighted cases is now fixed to `"averaged_inverted_cdf"`.
+  Support is only implemented for dense `X`.
+  By :user:`Karassay Raushanbek <kaekkr>` and :user:`Shruti Nath <snath-xoc>`. :pr:`32761`
 
 - |Efficiency| Improved fit time of :class:`preprocessing.OneHotEncoder`
   and :class:`preprocessing.OrdinalEncoder` on object/string categorical
@@ -752,13 +781,6 @@ Callbacks
   and :class:`preprocessing.TargetEncoder` are now faster by using a
   Fortran-contiguous memory layout in their encoding paths.
   By :user:`Arthur Lacote <cakedev0>`. :pr:`34392`
-
-- |Enhancement| :class:`preprocessing.QuantileTransformer` can now handle sample weight values
-  by subsampling using sample weights if subsampling is enabled or otherwise using
-  a weighted percentile method. The default method of calculating percentiles for both
-  weighted and unweighted cases is now fixed to "averaged_inverted_cdf".
-  Support is only implemented for dense X.
-  By :user:`Karassay Raushanbek <kaekkr>` and :user:`Shruti Nath <snath-xoc>`. :pr:`32761`
 
 - |Fix| A few edge cases with missing values and unique knot values in
   :class:`preprocessing.SplineTransformer` are now handled correctly.
@@ -785,23 +807,16 @@ Callbacks
 :mod:`sklearn.tree`
 -------------------
 
-- |MajorFeature| :class:`tree.DecisionTreeRegressor`, :class:`tree.DecisionTreeClassifier`
-  now have native support for categorical features for binary classification and
-  single-output regression. All criteria are supported except for `'absolute_error'`.
-  Categorical features can be specified with the `categorical_features` parameter.
-  Up to 256 categories per features are supported.
-  By :user:`Adam Li <adam2392>`, :user:`Arthur Lacote <cakedev0>`,
-  :user:`Adrin Jalali <adrinjalali>` and :user:`Christian Lorentzen <lorentzenchr>` :pr:`33354`
-
 - |MajorFeature| :class:`tree.DecisionTreeRegressor`, :class:`tree.DecisionTreeClassifier`,
   :class:`tree.ExtraTreeRegressor`, and :class:`tree.ExtraTreeClassifier`
   now have native support for categorical features via the `categorical_features`
   parameter. Decision trees support binary classification and single-output
-  regression (all criteria except `'absolute_error'`) with up to 256 categories
+  regression (all criteria except `'absolute_error'`) with up to 255 categories
   per feature. Extra trees also support multi-class / multi-output targets with
   up to ``2**24 - 1`` categories via random hash splits.
   By :user:`Adam Li <adam2392>`, :user:`Arthur Lacote <cakedev0>`,
-  :user:`Adrin Jalali <adrinjalali>` and :user:`Christian Lorentzen <lorentzenchr>` :pr:`33972`
+  :user:`Adrin Jalali <adrinjalali>` and :user:`Christian Lorentzen <lorentzenchr>`.
+  :pr:`33354` and :pr:`33972`
 
 - |Feature| Added a ``fill_colors`` parameter to :func:`tree.plot_tree` and
   :func:`tree.export_graphviz` to allow user-defined class colors when
@@ -811,12 +826,12 @@ Callbacks
 :mod:`sklearn.utils`
 --------------------
 
-- |Fix| The HTML representation of estimators is now keyboard accessible. The
+- |Enhancement| The HTML representation of estimators is now keyboard accessible. The
   collapsible estimator boxes are built with native `<details>` and
   `<summary>` elements, so they can be reached and toggled with a keyboard.
   They are announced as disclosure widgets by screen readers. The element with
   keyboard focus is now shown with a visible outline.
-  By :user:`Dea María Léon <deamarialeon>`. :pr:`34582`
+  By :user:`Dea María Léon <DeaMariaLeon>`. :pr:`34582`
 
 - |Fix| :func:`utils.class_weight.compute_class_weight` now preserves numeric-looking
   string class labels when using dictionary class weights, fixing failures for
