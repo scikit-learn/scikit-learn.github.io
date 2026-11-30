@@ -1027,6 +1027,20 @@ By <a class="reference external" href="https://github.com/itamarst">Itamar Turne
 <li><p><span class="raw-html"><span class="badge text-bg-info">Efficiency</span></span>  Training <a class="reference internal" href="../modules/generated/sklearn.ensemble.RandomForestClassifier.html#sklearn.ensemble.RandomForestClassifier" title="sklearn.ensemble.RandomForestClassifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.ensemble.RandomForestClassifier</span></code></a> and
 <a class="reference internal" href="../modules/generated/sklearn.ensemble.RandomForestRegressor.html#sklearn.ensemble.RandomForestRegressor" title="sklearn.ensemble.RandomForestRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.ensemble.RandomForestRegressor</span></code></a> on sparse data is now faster.
 By <a class="reference external" href="https://github.com/itamarst">Itamar Turner-Trauring</a>. <a class="reference external" href="https://github.com/scikit-learn/scikit-learn/pull/34586">#34586</a></p></li>
+<li><p><span class="raw-html"><span class="badge text-bg-info">Efficiency</span></span>  <a class="reference internal" href="../modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html#sklearn.ensemble.HistGradientBoostingClassifier" title="sklearn.ensemble.HistGradientBoostingClassifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">ensemble.HistGradientBoostingClassifier</span></code></a> and
+<a class="reference internal" href="../modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html#sklearn.ensemble.HistGradientBoostingRegressor" title="sklearn.ensemble.HistGradientBoostingRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ensemble.HistGradientBoostingRegressor</span></code></a> now pick a more sensible
+number of threads to use during <code class="docutils literal notranslate"><span class="pre">fit</span></code>, based on the size of the data and
+on the detected OpenMP setup, instead of always using every available
+thread. This avoids thread-management overhead that dominates the actual
+work on small to medium datasets. This can lead to 2-15x speed-ups, most
+noticeably when the number of threads is left unconstrained (e.g. no
+<code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS</span></code> or similar limit set), or on machines where idle
+OpenMP threads sleep rather than spin, which is the default for most
+conda-forge builds on heterogeneous-core CPUs (present on most
+modern laptops). The detection can be skipped by setting the
+experimental <a class="reference internal" href="../developers/global_configuration.html#envvar-sklearn-omp-wait-policy"><span class="std std-ref">SKLEARN_OMP_WAIT_POLICY</span></a>
+environment variable to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code>.
+By <a class="reference external" href="https://github.com/cakedev0">Arthur Lacote</a>. <a class="reference external" href="https://github.com/scikit-learn/scikit-learn/pull/34935">#34935</a></p></li>
 <li><p><span class="raw-html"><span class="badge text-bg-info">Efficiency</span></span>  Parallelism in <a class="reference internal" href="../modules/generated/sklearn.ensemble.BaggingClassifier.html#sklearn.ensemble.BaggingClassifier" title="sklearn.ensemble.BaggingClassifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.ensemble.BaggingClassifier</span></code></a> and
 <a class="reference internal" href="../modules/generated/sklearn.ensemble.BaggingRegressor.html#sklearn.ensemble.BaggingRegressor" title="sklearn.ensemble.BaggingRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">sklearn.ensemble.BaggingRegressor</span></code></a> now uses threads in some cases where
 this is faster than the default process pool.

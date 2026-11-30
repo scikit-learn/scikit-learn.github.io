@@ -695,6 +695,28 @@ most machines.</p>
 powers of 2 so as to get the best <a class="reference internal" href="../computing/parallelism.html#parallelism"><span class="std std-ref">Parallelism</span></a> behavior for their hardware,
 especially with respect to their caches’ sizes.</p>
 </section>
+<section id="sklearn-omp-wait-policy-experimental">
+<span id="envvar-sklearn-omp-wait-policy"></span><h3><code class="docutils literal notranslate"><span class="pre">SKLEARN_OMP_WAIT_POLICY</span></code> (experimental)<a class="headerlink" href="#sklearn-omp-wait-policy-experimental" title="Link to this heading">#</a></h3>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.10.</span></p>
+</div>
+<p>This variable is <strong>experimental</strong>: it might change or be removed without any
+deprecation cycle.</p>
+<p>Tells scikit-learn whether idle OpenMP threads spin (<code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code>) or sleep
+(<code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code>) between two parallel loops. Waking up sleeping threads is slow,
+so some estimators such as
+<a class="reference internal" href="../modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html#sklearn.ensemble.HistGradientBoostingClassifier" title="sklearn.ensemble.HistGradientBoostingClassifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">HistGradientBoostingClassifier</span></code></a> use fewer threads
+when they sleep.</p>
+<p>When unset, scikit-learn starts a short-lived subprocess in which the OpenMP
+runtime prints its settings, and reads the wait policy from them. If that
+fails, it assumes <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> (with a warning when the subprocess itself fails or
+times out). scikit-learn then sets this variable in its own environment, so
+that the processes it starts later, such as joblib workers, skip the detection.</p>
+<p>This variable does not change the behavior of the OpenMP runtime: to do so, set
+<code class="docutils literal notranslate"><span class="pre">OMP_WAIT_POLICY</span></code> or a runtime-specific variable such as <code class="docutils literal notranslate"><span class="pre">GOMP_SPINCOUNT</span></code>
+(GNU libgomp) or <code class="docutils literal notranslate"><span class="pre">KMP_BLOCKTIME</span></code> (LLVM and Intel OpenMP), and set
+<code class="docutils literal notranslate"><span class="pre">SKLEARN_OMP_WAIT_POLICY</span></code> to match if you want to skip the detection.</p>
+</section>
 </section>
 <section id="testing-and-ci">
 <h2>Testing and CI<a class="headerlink" href="#testing-and-ci" title="Link to this heading">#</a></h2>
@@ -871,6 +893,7 @@ OpenMP support.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn-assume-finite"><code class="docutils literal notranslate"><span class="pre">SKLEARN_ASSUME_FINITE</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn-working-memory"><code class="docutils literal notranslate"><span class="pre">SKLEARN_WORKING_MEMORY</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn-pairwise-dist-chunk-size"><code class="docutils literal notranslate"><span class="pre">SKLEARN_PAIRWISE_DIST_CHUNK_SIZE</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn-omp-wait-policy-experimental"><code class="docutils literal notranslate"><span class="pre">SKLEARN_OMP_WAIT_POLICY</span></code> (experimental)</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-and-ci">Testing and CI</a><ul class="nav section-nav flex-column">
