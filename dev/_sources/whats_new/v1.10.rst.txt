@@ -255,6 +255,19 @@ more details.
 Callbacks
 ---------
 
+- |Feature| Callbacks can now receive routed metadata such as ``sample_weight``.
+  :class:`callback.FitCallback` requests it per hook with
+  ``set_on_fit_task_begin_request`` and ``set_on_fit_task_end_request``.
+  :class:`callback.ScoringMonitor` can now score on a validation set via ``scoring_val``
+  when metadata routing is enabled. It routes metadata to the training and validation
+  scorers. It requests ``X_val`` and ``y_val`` automatically and makes the validation
+  scorer automatically request ``sample_weight_val`` (if that scorer accepts
+  sample_weight). When routing is disabled, ``sample_weight`` is still forwarded to
+  any callback hook that accepts it. Callbacks indicate which hooks accept
+  ``sample_weight`` by overriding the ``_accept_sample_weight`` method.
+  By :user:`François Paugam <FrancoisPgm>` and
+  :user:`Jérémie du Boisberranger <jeremiedbb>`. :pr:`34137`
+
 - |Efficiency| :class:`callback.CallbackContext` objects no longer hold references to their child
   contexts. Pickling a context no longer serializes the whole callback context tree,
   which removes a large overhead when estimators with callbacks are fitted with
@@ -268,6 +281,15 @@ Callbacks
   wrapping :class:`model_selection.GridSearchCV` with `n_jobs > 1`).
   By :user:`Jérémie du Boisberranger <jeremiedbb>` and
   :user:`Olivier Grisel <ogrisel>`. :pr:`34856` and :pr:`34870`
+
+- |API| Custom callbacks must now subclass :class:`callback.FitCallback` (and optionally
+  :class:`callback.AutoPropagatedCallbackMixin` for auto-propagated callbacks) instead
+  of implementing the callback protocols. ``on_fit_task_begin`` and ``on_fit_task_end``
+  no longer take a ``metadata`` dict; requested metadata is passed as keyword arguments.
+  :class:`callback.ScoringMonitor` replaces ``scoring`` with ``scoring_train`` and
+  ``scoring_val``, and :class:`callback.ScoringMonitorLog` replaces ``data`` and
+  ``data_as_pandas`` with ``train_scores``, ``val_scores``, and the corresponding
+  ``*_as_pandas`` attributes. By :user:`François Paugam <FrancoisPgm>`. :pr:`34137`
 
 - |API| :class:`callback.ScoringMonitor` no longer accepts `scoring=None`, which used the
   default scorer of the estimator. A scoring must now be specified explicitly.

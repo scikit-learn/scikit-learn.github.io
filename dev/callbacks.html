@@ -752,35 +752,47 @@ new callback.</p></li>
 be registered on an estimator to insert custom logic like monitoring progress or
 metrics, without modifying the underlying learning algorithm. The registered callbacks
 are invoked at specific steps of the <a class="reference internal" href="glossary.html#term-fitting"><span class="xref std std-term">fitting</span></a> process.</p>
+<p>The examples in this section require the following imports and data:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.callback</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProgressBar</span><span class="p">,</span> <span class="n">ScoringMonitor</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSearchCV</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_iris</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">(</span><span class="n">return_X_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">X</span><span class="p">,</span> <span class="n">X_val</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">y_val</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The examples will use the <a class="reference internal" href="modules/generated/sklearn.callback.ScoringMonitor.html#sklearn.callback.ScoringMonitor" title="sklearn.callback.ScoringMonitor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitor</span></code></a> callback with a scorer on the
+validation data, which requires the <a class="reference internal" href="metadata_routing.html#metadata-routing"><span class="std std-ref">Metadata Routing API</span></a> to be
+enabled:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">sklearn</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sklearn</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="n">enable_metadata_routing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
 <section id="registering-callbacks">
 <h2><span class="section-number">7.1. </span>Registering callbacks<a class="headerlink" href="#registering-callbacks" title="Link to this heading">#</a></h2>
 <p>Estimators that support callbacks expose a <a class="reference internal" href="modules/generated/sklearn.callback.CallbackSupportMixin.html#sklearn.callback.CallbackSupportMixin.set_callbacks" title="sklearn.callback.CallbackSupportMixin.set_callbacks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_callbacks</span></code></a>
 method to register callbacks on them. The following example shows how to register a
 <a class="reference internal" href="modules/generated/sklearn.callback.ProgressBar.html#sklearn.callback.ProgressBar" title="sklearn.callback.ProgressBar"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBar</span></code></a> callback on a <a class="reference internal" href="modules/generated/sklearn.linear_model.LogisticRegression.html#sklearn.linear_model.LogisticRegression" title="sklearn.linear_model.LogisticRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticRegression</span></code></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.callback</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProgressBar</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">progress_bar</span> <span class="o">=</span> <span class="n">ProgressBar</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">progress_bar</span> <span class="o">=</span> <span class="n">ProgressBar</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">"lbfgs"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">set_callbacks</span><span class="p">(</span><span class="n">progress_bar</span><span class="p">)</span>
-<span class="go">LogisticRegression(max_iter=200)</span>
+<span class="go">LogisticRegression(max_iter=200, solver='lbfgs')</span>
 </pre></div>
 </div>
 <p>Now that the progress bar is registered on the estimator, calling its <code class="docutils literal notranslate"><span class="pre">fit</span></code> method will
 display a progress bar:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_iris</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">(</span><span class="n">return_X_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
 <span class="go">LogisticRegression - fit ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
-<span class="go">LogisticRegression(max_iter=200)</span>
+<span class="go">LogisticRegression(max_iter=200, solver='lbfgs')</span>
 </pre></div>
 </div>
 <p>Multiple callbacks can be registered on the same estimator, for example a
 <a class="reference internal" href="modules/generated/sklearn.callback.ScoringMonitor.html#sklearn.callback.ScoringMonitor" title="sklearn.callback.ScoringMonitor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitor</span></code></a> callback can be registered in addition to the
 <a class="reference internal" href="modules/generated/sklearn.callback.ProgressBar.html#sklearn.callback.ProgressBar" title="sklearn.callback.ProgressBar"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBar</span></code></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.callback</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScoringMonitor</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">scoring_monitor</span> <span class="o">=</span> <span class="n">ScoringMonitor</span><span class="p">(</span><span class="n">scoring</span><span class="o">=</span><span class="s2">"accuracy"</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">scoring_monitor</span> <span class="o">=</span> <span class="n">ScoringMonitor</span><span class="p">(</span><span class="n">scoring_val</span><span class="o">=</span><span class="p">(</span><span class="s2">"roc_auc_ovr"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">set_callbacks</span><span class="p">(</span><span class="n">progress_bar</span><span class="p">,</span> <span class="n">scoring_monitor</span><span class="p">)</span>
-<span class="go">LogisticRegression(max_iter=200)</span>
+<span class="go">LogisticRegression(max_iter=200, solver='lbfgs')</span>
 </pre></div>
 </div>
 </section>
@@ -797,16 +809,17 @@ For tasks that have a natural ordering, like the iterations of a learning algori
 ids are consecutive integers starting from 0. Some callbacks may provide additional
 contextual information about the tasks. Here’s an example of the logs of the
 <a class="reference internal" href="modules/generated/sklearn.callback.ScoringMonitor.html#sklearn.callback.ScoringMonitor" title="sklearn.callback.ScoringMonitor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitor</span></code></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">X_val</span><span class="o">=</span><span class="n">X_val</span><span class="p">,</span> <span class="n">y_val</span><span class="o">=</span><span class="n">y_val</span><span class="p">)</span>
 <span class="go">LogisticRegression - fit ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
-<span class="go">LogisticRegression(max_iter=200)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">scoring_monitor</span><span class="o">.</span><span class="n">get_logs</span><span class="p">()</span><span class="o">.</span><span class="n">data_as_pandas</span><span class="p">[[</span><span class="s2">"task_name"</span><span class="p">,</span> <span class="s2">"task_id"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">]]</span>
-<span class="go">      task_name  task_id  accuracy</span>
-<span class="go">0           fit        0  0.973...</span>
-<span class="go">1    lbfgs-iter        0  0.333...</span>
-<span class="go">2    lbfgs-iter        1  0.333...</span>
-<span class="go">3    lbfgs-iter        2  0.666...</span>
-<span class="go">4    lbfgs-iter        3  0.926...</span>
+<span class="go">LogisticRegression(max_iter=200, solver='lbfgs')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">log</span> <span class="o">=</span> <span class="n">scoring_monitor</span><span class="o">.</span><span class="n">get_logs</span><span class="p">()</span><span class="o">.</span><span class="n">val_scores_as_pandas</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">log</span><span class="p">[[</span><span class="s2">"task_name"</span><span class="p">,</span> <span class="s2">"task_id"</span><span class="p">,</span> <span class="s2">"roc_auc_ovr"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">]]</span>
+<span class="go">     task_name  task_id  roc_auc_ovr  accuracy</span>
+<span class="go">0          fit        0     1.00...   1.00...</span>
+<span class="go">1   lbfgs-iter        0     0.82...   0.31...</span>
+<span class="go">2   lbfgs-iter        1     0.92...   0.31...</span>
+<span class="go">3   lbfgs-iter        2     0.85...   0.68...</span>
+<span class="go">4   lbfgs-iter        3     0.87...   0.68...</span>
 <span class="go">...</span>
 </pre></div>
 </div>
@@ -832,32 +845,34 @@ the <code class="docutils literal notranslate"><span class="pre">fit</span></cod
 registered on the <a class="reference internal" href="modules/generated/sklearn.linear_model.LogisticRegression.html#sklearn.linear_model.LogisticRegression" title="sklearn.linear_model.LogisticRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticRegression</span></code></a> to monitor the
 scores of the logistic regression model for each parameter combination and each fold of
 the grid search:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSearchCV</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">scoring_monitor</span> <span class="o">=</span> <span class="n">ScoringMonitor</span><span class="p">(</span><span class="n">scoring</span><span class="o">=</span><span class="s2">"accuracy"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span><span class="o">.</span><span class="n">set_callbacks</span><span class="p">(</span><span class="n">scoring_monitor</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">grid_search</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">logreg</span><span class="p">,</span> <span class="p">{</span><span class="s2">"C"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]})</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">grid_search</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
-<span class="go">GridSearchCV(estimator=LogisticRegression(max_iter=200),</span>
-<span class="go">             param_grid={'C': [10, 1, 0.1]})</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">log</span> <span class="o">=</span> <span class="n">scoring_monitor</span><span class="o">.</span><span class="n">get_logs</span><span class="p">()</span><span class="o">.</span><span class="n">data_as_pandas</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">scoring_monitor</span> <span class="o">=</span> <span class="n">ScoringMonitor</span><span class="p">(</span><span class="n">scoring_val</span><span class="o">=</span><span class="p">(</span><span class="s2">"roc_auc_ovr"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">"lbfgs"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logreg</span><span class="o">.</span><span class="n">set_callbacks</span><span class="p">(</span><span class="n">scoring_monitor</span><span class="p">)</span>
+<span class="go">LogisticRegression(max_iter=200, solver='lbfgs')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grid_search</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">logreg</span><span class="p">,</span> <span class="p">{</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grid_search</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">X_val</span><span class="o">=</span><span class="n">X_val</span><span class="p">,</span> <span class="n">y_val</span><span class="o">=</span><span class="n">y_val</span><span class="p">)</span>
+<span class="go">GridSearchCV(estimator=LogisticRegression(max_iter=200, solver='lbfgs'),</span>
+<span class="go">             param_grid={'alpha': [10, 1, 0.1]})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">log</span> <span class="o">=</span> <span class="n">scoring_monitor</span><span class="o">.</span><span class="n">get_logs</span><span class="p">()</span><span class="o">.</span><span class="n">val_scores_as_pandas</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># show the scores at the end of each fit of the search</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">log</span><span class="p">[</span><span class="n">log</span><span class="p">[</span><span class="s2">"parent_task_id_path"</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">)][[</span><span class="s2">"task_name"</span><span class="p">,</span> <span class="s2">"task_id"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">]]</span>
-<span class="go">   task_name  task_id  accuracy</span>
-<span class="go">1        fit        0  0.975...</span>
-<span class="go">2        fit        1  0.975...</span>
-<span class="go">3        fit        2  0.991...</span>
-<span class="go">4        fit        3  0.991...</span>
-<span class="go">5        fit        4  0.975...</span>
-<span class="go">6        fit        5  0.966...</span>
-<span class="go">7        fit        6  0.966...</span>
-<span class="go">8        fit        7  0.983...</span>
-<span class="go">9        fit        8  0.983...</span>
-<span class="go">10       fit        9  0.975...</span>
-<span class="go">11       fit       10  0.958...</span>
-<span class="go">12       fit       11  0.958...</span>
-<span class="go">13       fit       12  0.958...</span>
-<span class="go">14       fit       13  0.958...</span>
-<span class="go">15       fit       14  0.941...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit_scores</span> <span class="o">=</span> <span class="n">log</span><span class="p">[</span><span class="n">log</span><span class="p">[</span><span class="s2">"parent_task_id_path"</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit_scores</span><span class="p">[[</span><span class="s2">"task_name"</span><span class="p">,</span> <span class="s2">"task_id"</span><span class="p">,</span> <span class="s2">"roc_auc_ovr"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">]]</span>
+<span class="go">   task_name  task_id  roc_auc_ovr  accuracy</span>
+<span class="go">1        fit        0          1.0  0.97...</span>
+<span class="go">2        fit        1          1.0  1.00...</span>
+<span class="go">3        fit        2          1.0  0.97...</span>
+<span class="go">4        fit        3          1.0  0.97...</span>
+<span class="go">5        fit        4          1.0  0.97...</span>
+<span class="go">6        fit        5          1.0  1.00...</span>
+<span class="go">7        fit        6          1.0  1.00...</span>
+<span class="go">8        fit        7          1.0  1.00...</span>
+<span class="go">9        fit        8          1.0  1.00...</span>
+<span class="go">10       fit        9          1.0  1.00...</span>
+<span class="go">11       fit       10          1.0  1.00...</span>
+<span class="go">12       fit       11          1.0  1.00...</span>
+<span class="go">13       fit       12          1.0  1.00...</span>
+<span class="go">14       fit       13          1.0  1.00...</span>
+<span class="go">15       fit       14          1.0  1.00...</span>
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="auto_examples/callbacks/plot_scoring_monitor.html#sphx-glr-auto-examples-callbacks-plot-scoring-monitor-py"><span class="std std-ref">Analysis of the convergence of penalized logistic regression models</span></a> for an
@@ -887,8 +902,8 @@ deliver their full capabilities.</p>
 hyperparameters of a <a class="reference internal" href="modules/generated/sklearn.linear_model.LogisticRegression.html#sklearn.linear_model.LogisticRegression" title="sklearn.linear_model.LogisticRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticRegression</span></code></a>. The
 <a class="reference internal" href="modules/generated/sklearn.callback.ProgressBar.html#sklearn.callback.ProgressBar" title="sklearn.callback.ProgressBar"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBar</span></code></a> callback needs to be registered on the grid search:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">grid_search</span><span class="o">.</span><span class="n">set_callbacks</span><span class="p">(</span><span class="n">ProgressBar</span><span class="p">())</span>
-<span class="go">GridSearchCV(estimator=LogisticRegression(max_iter=200),</span>
-<span class="go">             param_grid={'C': [10, 1, 0.1]})</span>
+<span class="go">GridSearchCV(estimator=LogisticRegression(max_iter=200, solver='lbfgs'),</span>
+<span class="go">             param_grid={'alpha': [10, 1, 0.1]})</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">grid_search</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
 <span class="go">GridSearchCV - fit                                                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
 <span class="go">  GridSearchCV - search #0                                                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
@@ -908,8 +923,8 @@ hyperparameters of a <a class="reference internal" href="modules/generated/sklea
 <span class="go">    GridSearchCV - candidate-split-evaluation | LogisticRegression - fit #11 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
 <span class="go">    GridSearchCV - candidate-split-evaluation | LogisticRegression - fit #14 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
 <span class="go">  GridSearchCV - refit-with-best-params | LogisticRegression - fit #1        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00</span>
-<span class="go">GridSearchCV(estimator=LogisticRegression(max_iter=200),</span>
-<span class="go">             param_grid={'C': [10, 1, 0.1]})</span>
+<span class="go">GridSearchCV(estimator=LogisticRegression(max_iter=200, solver='lbfgs'),</span>
+<span class="go">             param_grid={'alpha': [10, 1, 0.1]})</span>
 </pre></div>
 </div>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="control-the-propagation-depth">
@@ -925,7 +940,11 @@ sub-estimators and will only be invoked for the (meta-)estimator it is registere
 on. If it is set to <code class="docutils literal notranslate"><span class="pre">None</span></code>, it will be propagated to all nested levels of the
 estimator composition.</p>
 </div>
-</details></section>
+</details><p>Finally, we disable the configuration flag for metadata routing:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sklearn</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="n">enable_metadata_routing</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="scikit-learn-s-built-in-callbacks">
 <h2><span class="section-number">7.4. </span>Scikit-learn’s built-in callbacks<a class="headerlink" href="#scikit-learn-s-built-in-callbacks" title="Link to this heading">#</a></h2>

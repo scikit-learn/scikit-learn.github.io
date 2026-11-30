@@ -630,7 +630,7 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../api/sklearn.callback.html">sklearn.callback</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="sklearn.callback.AutoPropagatedCallback.html">AutoPropagatedCallback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sklearn.callback.AutoPropagatedCallbackMixin.html">AutoPropagatedCallbackMixin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sklearn.callback.CallbackContext.html">CallbackContext</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sklearn.callback.CallbackSupportMixin.html">CallbackSupportMixin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sklearn.callback.FitCallback.html">FitCallback</a></li>
@@ -1362,34 +1362,51 @@
 <h1>ScoringMonitor<a class="headerlink" href="#scoringmonitor" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sklearn.callback.</span></span><span class="sig-name descname"><span class="pre">ScoringMonitor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scoring</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/251f4882e/sklearn/callback/_scoring_monitor.py#L76"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sklearn.callback.</span></span><span class="sig-name descname"><span class="pre">ScoringMonitor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scoring_train</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'no_train_score'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scoring_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'no_val_score'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_scoring_monitor.py#L135"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor" title="Link to this definition">#</a></dt>
 <dd><p>Callback that monitors a score for each iterative step of an estimator.</p>
-<p>The specified scorer is called on the training data at each iterative step of the
-estimator, and the score is logged by the callback. The logs can be retrieved
-through the <code class="docutils literal notranslate"><span class="pre">get_logs</span></code> method.</p>
+<p>The specified scorers are called on the training and validation data at each
+iterative step of the estimator, and the score is logged by the callback. The logs
+can be retrieved through the <code class="docutils literal notranslate"><span class="pre">get_logs</span></code> method.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl>
-<dt><strong>scoring</strong><span class="classifier">str, callable, list, tuple, or dict</span></dt><dd><p>The scoring method to use to monitor the model.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">scoring</span></code> represents a single score, one can use:</p>
+<dt><strong>scoring_train</strong><span class="classifier">str, callable, list, tuple or dict, default=”no_train_score”</span></dt><dd><p>The scoring method to use to monitor the model on the training data.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">scoring_train</span></code> represents a single score, one can use:</p>
 <ul class="simple">
 <li><p>a single string (see <a class="reference internal" href="../model_evaluation.html#scoring-string-names"><span class="std std-ref">String name scorers</span></a>);</p></li>
 <li><p>a callable (see <a class="reference internal" href="../model_evaluation.html#scoring-callable"><span class="std std-ref">Callable scorers</span></a>) that returns a single value;</p></li>
 </ul>
-<p>If <code class="docutils literal notranslate"><span class="pre">scoring</span></code> represents multiple scores, one can use:</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">scoring_train</span></code> represents multiple scores, one can use:</p>
 <ul class="simple">
 <li><p>a list or tuple of unique strings;</p></li>
 <li><p>a callable returning a dictionary where the keys are the metric
 names and the values are the metric scores;</p></li>
 <li><p>a dictionary with metric names as keys and callables as values.</p></li>
 </ul>
+<p>If <code class="docutils literal notranslate"><span class="pre">scoring_train</span> <span class="pre">=</span> <span class="pre">'no_train_score'</span></code>, scores are not computed on the train set.</p>
+</dd>
+<dt><strong>scoring_val</strong><span class="classifier">str, callable, list, tuple, or dict, default=”no_val_score”</span></dt><dd><p>The scoring method to use to monitor the model on the validation data.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">scoring_val</span></code> represents a single score, one can use:</p>
+<ul class="simple">
+<li><p>a single string (see <a class="reference internal" href="../model_evaluation.html#scoring-string-names"><span class="std std-ref">String name scorers</span></a>);</p></li>
+<li><p>a callable (see <a class="reference internal" href="../model_evaluation.html#scoring-callable"><span class="std std-ref">Callable scorers</span></a>) that returns a single value;</p></li>
+</ul>
+<p>If <code class="docutils literal notranslate"><span class="pre">scoring_val</span></code> represents multiple scores, one can use:</p>
+<ul class="simple">
+<li><p>a list or tuple of unique strings;</p></li>
+<li><p>a callable returning a dictionary where the keys are the metric
+names and the values are the metric scores;</p></li>
+<li><p>a dictionary with metric names as keys and callables as values.</p></li>
+</ul>
+<p>If <code class="docutils literal notranslate"><span class="pre">scoring_val</span> <span class="pre">=</span> <span class="pre">'no_val_score'</span></code>, scores are not computed on the validation
+set.</p>
 </dd>
 </dl>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.get_logs">
-<span class="sig-name descname"><span class="pre">get_logs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">select</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'most_recent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_lineage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/251f4882e/sklearn/callback/_scoring_monitor.py#L187"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.get_logs" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">get_logs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">select</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'most_recent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_lineage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_scoring_monitor.py#L407"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.get_logs" title="Link to this definition">#</a></dt>
 <dd><p>Retrieve the logged scores.</p>
 <p>Log entries are grouped by runs, which are the outermost enclosing fit calls. If
 the estimator this callback is registered on is wrapped in meta-estimators, a
@@ -1401,9 +1418,14 @@ containing:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">run_id</span></code>: a unique identifier for the run;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">estimator_name</span></code>: the name of the (meta-)estimator of the run;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">timestamp</span></code>: the timestamp of the start of the run;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: the recorded scores for the run. Each score value is associated
-with the context of the task for which the score was computed;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">data_as_pandas</span></code>: the recorded scores as a Pandas DataFrame.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">train_scores</span></code>: the recorded scores on the training data for the run. Each
+score value is associated with the context of the task for which the score was
+computed;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">train_scores_as_pandas</span></code>: the recorded training scores as a Pandas DataFrame.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">val_scores</span></code>: the recorded scores on the validation data for the run. Each
+score value is associated with the context of the task for which the score was
+computed;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">val_scores_as_pandas</span></code>: the recorded validation scores as a Pandas DataFrame.</p></li>
 </ul>
 <p>See <a class="reference internal" href="sklearn.callback.ScoringMonitorLog.html#sklearn.callback.ScoringMonitorLog" title="sklearn.callback.ScoringMonitorLog"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitorLog</span></code></a> for more details about the structure of the
 recorded scores.</p>
@@ -1420,8 +1442,8 @@ recorded scores.</p>
 <p>If set to True, the log contains extra rows for each task that is an
 ancestor of a task for which the score was computed. These extra rows can
 be used to retrieve the context of all ancestor tasks of a given task for
-which the score was computed. For these extra rows, there are no score
-entries if <code class="docutils literal notranslate"><span class="pre">as_frame</span></code> is False, or NaN values if <code class="docutils literal notranslate"><span class="pre">as_frame</span></code> is True.</p>
+which the score was computed. These extra rows have no score entries, which
+appear as NaN values in <code class="docutils literal notranslate"><span class="pre">train_scores_as_pandas</span></code> and <code class="docutils literal notranslate"><span class="pre">val_scores_as_pandas</span></code>.</p>
 </dd>
 </dl>
 </dd>
@@ -1430,6 +1452,161 @@ entries if <code class="docutils literal notranslate"><span class="pre">as_frame
 <dt><strong>logs</strong><span class="classifier"><a class="reference internal" href="sklearn.callback.ScoringMonitorLog.html#sklearn.callback.ScoringMonitorLog" title="sklearn.callback.ScoringMonitorLog"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitorLog</span></code></a> or list of <a class="reference internal" href="sklearn.callback.ScoringMonitorLog.html#sklearn.callback.ScoringMonitorLog" title="sklearn.callback.ScoringMonitorLog"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitorLog</span></code></a></span></dt><dd><p>The logged scores. If <code class="docutils literal notranslate"><span class="pre">select==&quot;most_recent&quot;</span></code>, returns a single
 <a class="reference internal" href="sklearn.callback.ScoringMonitorLog.html#sklearn.callback.ScoringMonitorLog" title="sklearn.callback.ScoringMonitorLog"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScoringMonitorLog</span></code></a> object. Otherwise, returns the list of all
 run logs.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.get_metadata_routing">
+<span class="sig-name descname"><span class="pre">get_metadata_routing</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_scoring_monitor.py#L377"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.get_metadata_routing" title="Link to this definition">#</a></dt>
+<dd><p>Get metadata routing of this object.</p>
+<p>Please check <a class="reference internal" href="../../metadata_routing.html#metadata-routing"><span class="std std-ref">User Guide</span></a> on how the routing
+mechanism works.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>routing</strong><span class="classifier">MetadataRequest</span></dt><dd><p>A <a class="reference internal" href="sklearn.utils.metadata_routing.MetadataRequest.html#sklearn.utils.metadata_routing.MetadataRequest" title="sklearn.utils.metadata_routing.MetadataRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetadataRequest</span></code></a> encapsulating
+routing information.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.on_fit_task_begin">
+<span class="sig-name descname"><span class="pre">on_fit_task_begin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">X</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fitted_estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_base.py#L48"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.on_fit_task_begin" title="Link to this definition">#</a></dt>
+<dd><p>Method called at the beginning of each fit task of the estimator.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>estimator</strong><span class="classifier">estimator instance</span></dt><dd><p>The estimator calling this callback hook.</p>
+</dd>
+<dt><strong>context</strong><span class="classifier"><code class="docutils literal notranslate"><span class="pre">sklearn.callback.CallbackContext</span></code> instance</span></dt><dd><p>Context of the corresponding task.</p>
+</dd>
+<dt><strong>X</strong><span class="classifier">array-like</span></dt><dd><p>The training data at this task.</p>
+</dd>
+<dt><strong>y</strong><span class="classifier">array-like</span></dt><dd><p>The training target values at this task.</p>
+</dd>
+<dt><strong>fitted_estimator</strong><span class="classifier">estimator instance</span></dt><dd><p>A new instance of the estimator that is ready to predict, transform, etc …
+as if fit had stopped at the beginning of this task.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.on_fit_task_end">
+<span class="sig-name descname"><span class="pre">on_fit_task_end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">X</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fitted_estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">X_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">score_params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_scoring_monitor.py#L277"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.on_fit_task_end" title="Link to this definition">#</a></dt>
+<dd><p>Method called at the end of each fit task of the estimator.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>estimator</strong><span class="classifier">estimator instance</span></dt><dd><p>The estimator calling this callback hook.</p>
+</dd>
+<dt><strong>context</strong><span class="classifier"><code class="docutils literal notranslate"><span class="pre">sklearn.callback.CallbackContext</span></code> instance</span></dt><dd><p>Context of the corresponding task.</p>
+</dd>
+<dt><strong>X</strong><span class="classifier">array-like</span></dt><dd><p>The training data at this task.</p>
+</dd>
+<dt><strong>y</strong><span class="classifier">array-like</span></dt><dd><p>The training target values at this task.</p>
+</dd>
+<dt><strong>fitted_estimator</strong><span class="classifier">estimator instance</span></dt><dd><p>A new instance of the estimator that is ready to predict, transform, etc …
+as if fit had stopped at the end of this task.</p>
+</dd>
+<dt><strong>X_val</strong><span class="classifier">array-like</span></dt><dd><p>The validation data at this task.</p>
+</dd>
+<dt><strong>y_val</strong><span class="classifier">array-like</span></dt><dd><p>The validation target at this task.</p>
+</dd>
+<dt><strong>**score_params</strong><span class="classifier">dict</span></dt><dd><p>Parameters to pass to the <code class="docutils literal notranslate"><span class="pre">score</span></code> method of the underlying scorer.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>stop</strong><span class="classifier">bool</span></dt><dd><p>Whether or not to stop the current level of iterations at this task.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.set_on_fit_task_end_request">
+<span class="sig-name descname"><span class="pre">set_on_fit_task_end_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">X_val</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'$UNCHANGED$'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_val</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'$UNCHANGED$'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#sklearn.callback.ScoringMonitor" title="sklearn.callback._scoring_monitor.ScoringMonitor"><span class="pre">ScoringMonitor</span></a></span></span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/utils/_metadata_requests.py#L1564"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.set_on_fit_task_end_request" title="Link to this definition">#</a></dt>
+<dd><p>Configure whether metadata should be requested to be passed to the <code class="docutils literal notranslate"><span class="pre">on_fit_task_end</span></code> method.</p>
+<p>Note that this method is only relevant when this estimator is used as a
+sub-estimator within a <a class="reference internal" href="../../glossary.html#term-meta-estimator"><span class="xref std std-term">meta-estimator</span></a> and metadata routing is enabled
+with <code class="docutils literal notranslate"><span class="pre">enable_metadata_routing=True</span></code> (see <a class="reference internal" href="sklearn.set_config.html#sklearn.set_config" title="sklearn.set_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">sklearn.set_config</span></code></a>).
+Please check the <a class="reference internal" href="../../metadata_routing.html#metadata-routing"><span class="std std-ref">User Guide</span></a> on how the routing
+mechanism works.</p>
+<p>The options for each parameter are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">True</span></code>: metadata is requested, and passed to <code class="docutils literal notranslate"><span class="pre">on_fit_task_end</span></code> if provided. The request is ignored if metadata is not provided.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">False</span></code>: metadata is not requested and the meta-estimator will not pass it to <code class="docutils literal notranslate"><span class="pre">on_fit_task_end</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code>: metadata is not requested, and the meta-estimator will raise an error if the user provides it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">str</span></code>: metadata should be passed to the meta-estimator with this given alias instead of the original name.</p></li>
+</ul>
+<p>The default (<code class="docutils literal notranslate"><span class="pre">sklearn.utils.metadata_routing.UNCHANGED</span></code>) retains the
+existing request. This allows you to change the request for some
+parameters and not others.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.3.</span></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>X_val</strong><span class="classifier">str, True, False, or None, default=sklearn.utils.metadata_routing.UNCHANGED</span></dt><dd><p>Metadata routing for <code class="docutils literal notranslate"><span class="pre">X_val</span></code> parameter in <code class="docutils literal notranslate"><span class="pre">on_fit_task_end</span></code>.</p>
+</dd>
+<dt><strong>y_val</strong><span class="classifier">str, True, False, or None, default=sklearn.utils.metadata_routing.UNCHANGED</span></dt><dd><p>Metadata routing for <code class="docutils literal notranslate"><span class="pre">y_val</span></code> parameter in <code class="docutils literal notranslate"><span class="pre">on_fit_task_end</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>The updated object.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.setup">
+<span class="sig-name descname"><span class="pre">setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_scoring_monitor.py#L265"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.setup" title="Link to this definition">#</a></dt>
+<dd><p>Method called at the beginning of the fit method of the estimator.</p>
+<p>For auto-propagated callbacks, this method is called only once, before running
+the fit method of the outermost estimator.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>estimator</strong><span class="classifier">estimator instance</span></dt><dd><p>The estimator calling this callback hook.</p>
+</dd>
+<dt><strong>context</strong><span class="classifier"><code class="docutils literal notranslate"><span class="pre">sklearn.callback.CallbackContext</span></code> instance</span></dt><dd><p>Context of the corresponding task. This is usually the root context of the
+estimator but it can be an intermediate context if the estimator is a
+sub-estimator of a meta-estimator.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sklearn.callback.ScoringMonitor.teardown">
+<span class="sig-name descname"><span class="pre">teardown</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-learn/scikit-learn/blob/167762c0a/sklearn/callback/_scoring_monitor.py#L240"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sklearn.callback.ScoringMonitor.teardown" title="Link to this definition">#</a></dt>
+<dd><p>Method called after finishing the fit method of the estimator.</p>
+<p>For auto-propagated callbacks, this method is called only once, after finishing
+the fit method of the outermost estimator.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>estimator</strong><span class="classifier">estimator instance</span></dt><dd><p>The estimator calling this callback hook.</p>
+</dd>
+<dt><strong>context</strong><span class="classifier"><code class="docutils literal notranslate"><span class="pre">sklearn.callback.CallbackContext</span></code> instance</span></dt><dd><p>Context of the corresponding task. This is usually the root context of the
+estimator but it can be an intermediate context if the estimator is a
+sub-estimator of a meta-estimator.</p>
 </dd>
 </dl>
 </dd>
@@ -1503,6 +1680,12 @@ run logs.</p>
 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor"><code class="docutils literal notranslate"><span class="pre">ScoringMonitor</span></code></a><ul class="nav section-nav flex-column visible">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.get_logs"><code class="docutils literal notranslate"><span class="pre">get_logs</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.get_metadata_routing"><code class="docutils literal notranslate"><span class="pre">get_metadata_routing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.on_fit_task_begin"><code class="docutils literal notranslate"><span class="pre">on_fit_task_begin</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.on_fit_task_end"><code class="docutils literal notranslate"><span class="pre">on_fit_task_end</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.set_on_fit_task_end_request"><code class="docutils literal notranslate"><span class="pre">set_on_fit_task_end_request</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.setup"><code class="docutils literal notranslate"><span class="pre">setup</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn.callback.ScoringMonitor.teardown"><code class="docutils literal notranslate"><span class="pre">teardown</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gallery-examples">Gallery examples</a></li>
