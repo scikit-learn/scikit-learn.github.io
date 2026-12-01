@@ -405,7 +405,7 @@ Callbacks
   now accept the `categorical_features` parameter, including `"from_dtype"`.
   The default remains `None`. `"from_dtype"` will become the default in version 1.13.
   Random forests support binary classification and single-output regression with up to
-  255 categories per feature. Extra trees support up to ``2**24 - 1`` categories per
+  256 categories per feature. Extra trees support up to ``2**24 - 1`` categories per
   feature, including multi-class and multi-output targets.
   ``warm_start`` is not supported together with categorical features.
   By :user:`Adam Li <adam2392>`. :pr:`34832`
@@ -457,6 +457,14 @@ Callbacks
   :class:`sklearn.ensemble.BaggingRegressor` now uses threads in some cases where
   this is faster than the default process pool.
   By :user:`Itamar Turner-Trauring <itamarst>`. :pr:`35044`
+
+- |Efficiency| :class:`ensemble.RandomForestClassifier`, :class:`ensemble.RandomForestRegressor`,
+  :class:`ensemble.ExtraTreesClassifier`, :class:`ensemble.ExtraTreesRegressor`,
+  :class:`ensemble.GradientBoostingClassifier` and
+  :class:`ensemble.GradientBoostingRegressor` no longer check `y` and
+  `sample_weight` again in each tree. With many parallel jobs, this makes fitting
+  forests up to ~1.3x faster.
+  By :user:`Arthur Lacote <cakedev0>`. :pr:`35181`
 
 - |Efficiency| Fitting :class:`ensemble.HistGradientBoostingClassifier` and
   :class:`ensemble.HistGradientBoostingRegressor` was sped up by up to about 10% by
@@ -856,9 +864,10 @@ Callbacks
   :class:`tree.ExtraTreeRegressor`, and :class:`tree.ExtraTreeClassifier`
   now have native support for categorical features via the `categorical_features`
   parameter. Decision trees support binary classification and single-output
-  regression (all criteria except `'absolute_error'`) with up to 255 categories
+  regression (all criteria except `'absolute_error'`) with up to 256 categories
   per feature. Extra trees also support multi-class / multi-output targets with
   up to ``2**24 - 1`` categories via random hash splits.
+
   By :user:`Adam Li <adam2392>`, :user:`Arthur Lacote <cakedev0>`,
   :user:`Adrin Jalali <adrinjalali>` and :user:`Christian Lorentzen <lorentzenchr>`.
   :pr:`33354` and :pr:`33972`
