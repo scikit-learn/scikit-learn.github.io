@@ -1,5 +1,5 @@
 (function() {
-    var latestStable = '1.9';
+    var latestStable = '1.10';
     var goodPaths = ['stable', 'dev', latestStable];
     var showWarning = (msg) => {
         $('.body[role=main]').prepend(
