@@ -1559,69 +1559,83 @@ S. G. Mallat, Z. Zhang, 1993.</p></li>
 </details></section>
 <section id="bayesian-regression">
 <span id="id13"></span><h2><span class="section-number">1.1.10. </span>Bayesian Regression<a class="headerlink" href="#bayesian-regression" title="Link to this heading">#</a></h2>
-<p>Bayesian regression techniques can be used to include regularization
-parameters in the estimation procedure: the regularization parameter is
-not set in a hard sense but tuned to the data at hand.</p>
-<p>This can be done by introducing <a class="reference external" href="https://en.wikipedia.org/wiki/Non-informative_prior#Uninformative_priors">uninformative priors</a>
-over the hyper parameters of the model.
-The <span class="math notranslate nohighlight">\(\ell_{2}\)</span> regularization used in <a class="reference internal" href="#ridge-regression"><span class="std std-ref">Ridge regression and classification</span></a> is
-equivalent to finding a maximum a posteriori estimation under a Gaussian prior
-over the coefficients <span class="math notranslate nohighlight">\(w\)</span> with precision <span class="math notranslate nohighlight">\(\lambda^{-1}\)</span>.
-Instead of setting <code class="docutils literal notranslate"><span class="pre">lambda</span></code> manually, it is possible to treat it as a random
-variable to be estimated from the data.</p>
-<p>To obtain a fully probabilistic model, the output <span class="math notranslate nohighlight">\(y\)</span> is assumed
-to be Gaussian distributed around <span class="math notranslate nohighlight">\(X w\)</span>:</p>
+<p>Bayesian regression techniques place the linear model in a probabilistic framework:
+the coefficients as well as the amount of regularization are treated as random
+variables. This has two practical consequences. First, the regularization is not set
+manually, but is estimated from the training data itself, without the need for
+cross-validation. Second, predictions come with a measure of uncertainty.</p>
+<p>To obtain a fully probabilistic model, the output <span class="math notranslate nohighlight">\(y\)</span> is assumed to be Gaussian
+distributed with mean <span class="math notranslate nohighlight">\(X w\)</span>:</p>
 <div class="math notranslate nohighlight">
-\[p(y|X,w,\alpha) = \mathcal{N}(y|X w,\alpha^{-1})\]</div>
-<p>where <span class="math notranslate nohighlight">\(\alpha\)</span> is again treated as a random variable that is to be
-estimated from the data.</p>
-<p>The advantages of Bayesian Regression are:</p>
+\[p(y|X,w,\alpha) = \mathcal{N}(y|X w,\alpha^{-1}\mathbf{I})\]</div>
+<p>where <span class="math notranslate nohighlight">\(\alpha\)</span> is the precision (inverse variance) of the noise. In addition, a
+Gaussian prior distribution with mean zero and precision <span class="math notranslate nohighlight">\(\lambda\)</span> is put on the
+coefficients <span class="math notranslate nohighlight">\(w\)</span>. Together, <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> determine the
+amount of regularization. They are given <a class="reference external" href="https://en.wikipedia.org/wiki/Non-informative_prior#Uninformative_priors">uninformative priors</a> and are
+estimated from the data by maximizing the <em>marginal likelihood</em>, that is, the likelihood
+after integrating out the coefficients <span class="math notranslate nohighlight">\(w\)</span>. This procedure is also known as
+empirical Bayes, type II maximum likelihood or evidence approximation.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The estimators in this section use the names <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda</span></code> differently
+than the other linear models. Here, <code class="docutils literal notranslate"><span class="pre">alpha_</span></code> is the estimated precision of the noise
+and <code class="docutils literal notranslate"><span class="pre">lambda_</span></code> the estimated precision of the coefficients, whereas the parameter
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code> of, for instance, <a class="reference internal" href="generated/sklearn.linear_model.Ridge.html#sklearn.linear_model.Ridge" title="sklearn.linear_model.Ridge"><code class="xref py py-class docutils literal notranslate"><span class="pre">Ridge</span></code></a> is the penalty strength.</p>
+</div>
+<p>The advantages of Bayesian regression are:</p>
 <ul class="simple">
-<li><p>It adapts to the data at hand.</p></li>
-<li><p>It can be used to include regularization parameters in the
-estimation procedure.</p></li>
+<li><p>The regularization is adapted to the data at hand as part of the fit. All of
+the training data is used for it, no data needs to be held out.</p></li>
+<li><p>The model provides a predictive distribution and not only a point prediction: the
+standard deviation of the prediction is returned by <code class="docutils literal notranslate"><span class="pre">predict(X,</span> <span class="pre">return_std=True)</span></code>.</p></li>
 </ul>
 <p>The disadvantages of Bayesian regression include:</p>
 <ul class="simple">
-<li><p>Inference of the model can be time consuming.</p></li>
+<li><p>The fit is iterative and can be time consuming. This holds in particular for
+<a class="reference internal" href="#automatic-relevance-determination"><span class="std std-ref">Automatic Relevance Determination - ARD</span></a>, which needs to invert a matrix at every
+iteration.</p></li>
+<li><p>The estimated regularization and, in particular, the predictive uncertainty rely
+on the model assumptions, e.g. Gaussian noise with the same variance for all
+samples.</p></li>
 </ul>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-7">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">References<a class="headerlink" href="#references-7" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">A good introduction to Bayesian methods is given in the following book, see in
+particular Sections 3.3 and 3.5 for Bayesian linear regression.</p>
 <ul class="simple">
-<li><p>A good introduction to Bayesian methods is given in <a class="reference external" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf">C. Bishop: Pattern
-Recognition and Machine Learning</a>.</p></li>
-<li><p>Original Algorithm is detailed in the book <a class="reference external" href="https://citeseerx.ist.psu.edu/document?repid=rep1&amp;type=pdf&amp;doi=db869fa192a3222ae4f2d766674a378e47013b1b">Bayesian learning for neural
-networks</a>
-by Radford M. Neal.</p></li>
+<li><p><a class="reference external" href="https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf">C. Bishop: Pattern Recognition and Machine Learning, 2006</a>.</p></li>
 </ul>
 </div>
 </details><section id="bayesian-ridge-regression">
 <span id="id14"></span><h3><span class="section-number">1.1.10.1. </span>Bayesian Ridge Regression<a class="headerlink" href="#bayesian-ridge-regression" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="generated/sklearn.linear_model.BayesianRidge.html#sklearn.linear_model.BayesianRidge" title="sklearn.linear_model.BayesianRidge"><code class="xref py py-class docutils literal notranslate"><span class="pre">BayesianRidge</span></code></a> estimates a probabilistic model of the
 regression problem as described above.
-The prior for the coefficient <span class="math notranslate nohighlight">\(w\)</span> is given by a spherical Gaussian:</p>
+The prior for the coefficients <span class="math notranslate nohighlight">\(w\)</span> is given by a spherical Gaussian:</p>
 <div class="math notranslate nohighlight">
 \[p(w|\lambda) =
-\mathcal{N}(w|0,\lambda^{-1}\mathbf{I}_{p})\]</div>
+\mathcal{N}(w|0,\lambda^{-1}\mathbf{I})\]</div>
 <p>The priors over <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> are chosen to be <a class="reference external" href="https://en.wikipedia.org/wiki/Gamma_distribution">gamma
 distributions</a>, the
-conjugate prior for the precision of the Gaussian. The resulting model is
-called <em>Bayesian Ridge Regression</em>, and is similar to the classical
-<a class="reference internal" href="generated/sklearn.linear_model.Ridge.html#sklearn.linear_model.Ridge" title="sklearn.linear_model.Ridge"><code class="xref py py-class docutils literal notranslate"><span class="pre">Ridge</span></code></a>.</p>
-<p>The parameters <span class="math notranslate nohighlight">\(w\)</span>, <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> are estimated
-jointly during the fit of the model, the regularization parameters
-<span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> being estimated by maximizing the
-<em>log marginal likelihood</em>. The scikit-learn implementation
+conjugate prior for the precision of the Gaussian.</p>
+<p>The resulting model is called <em>Bayesian Ridge Regression</em> because the
+<span class="math notranslate nohighlight">\(\ell_2\)</span> penalty of <a class="reference internal" href="#ridge-regression"><span class="std std-ref">Ridge regression and classification</span></a> corresponds to this spherical Gaussian
+prior: the fitted <code class="docutils literal notranslate"><span class="pre">coef_</span></code> equals the one of <a class="reference internal" href="generated/sklearn.linear_model.Ridge.html#sklearn.linear_model.Ridge" title="sklearn.linear_model.Ridge"><code class="xref py py-class docutils literal notranslate"><span class="pre">Ridge</span></code></a> with penalty
+<code class="docutils literal notranslate"><span class="pre">alpha=lambda_</span> <span class="pre">/</span> <span class="pre">alpha_</span></code>, where the attributes <code class="docutils literal notranslate"><span class="pre">alpha_</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_</span></code> are the
+estimated precisions of <a class="reference internal" href="generated/sklearn.linear_model.BayesianRidge.html#sklearn.linear_model.BayesianRidge" title="sklearn.linear_model.BayesianRidge"><code class="xref py py-class docutils literal notranslate"><span class="pre">BayesianRidge</span></code></a>.</p>
+<p>During the fit, <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> are estimated by maximizing the
+<em>log marginal likelihood</em>, and <code class="docutils literal notranslate"><span class="pre">coef_</span></code> is the corresponding posterior mean of
+<span class="math notranslate nohighlight">\(w\)</span>. The scikit-learn implementation
 is based on the algorithm described in Appendix A of (Tipping, 2001)
 where the update of the parameters <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> is done
-as suggested in (MacKay, 1992). The initial value of the maximization procedure
+as suggested in (MacKay, 1992). The initial values of the maximization procedure
 can be set with the hyperparameters <code class="docutils literal notranslate"><span class="pre">alpha_init</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_init</span></code>.</p>
 <p>There are four more hyperparameters, <span class="math notranslate nohighlight">\(\alpha_1\)</span>, <span class="math notranslate nohighlight">\(\alpha_2\)</span>,
-<span class="math notranslate nohighlight">\(\lambda_1\)</span> and <span class="math notranslate nohighlight">\(\lambda_2\)</span> of the gamma prior distributions over
-<span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span>. These are usually chosen to be
-<em>non-informative</em>. By default <span class="math notranslate nohighlight">\(\alpha_1 = \alpha_2 =  \lambda_1 = \lambda_2 = 10^{-6}\)</span>.</p>
-<p>Bayesian Ridge Regression is used for regression:</p>
+<span class="math notranslate nohighlight">\(\lambda_1\)</span> and <span class="math notranslate nohighlight">\(\lambda_2\)</span>, the shape and rate parameters of the gamma
+prior distributions over <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span>, respectively. These are
+usually chosen to be <em>non-informative</em>. By default
+<span class="math notranslate nohighlight">\(\alpha_1 = \alpha_2 = \lambda_1 = \lambda_2 = 10^{-6}\)</span>.</p>
+<p><a class="reference internal" href="generated/sklearn.linear_model.BayesianRidge.html#sklearn.linear_model.BayesianRidge" title="sklearn.linear_model.BayesianRidge"><code class="xref py py-class docutils literal notranslate"><span class="pre">BayesianRidge</span></code></a> is used as follows:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">BayesianRidge</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">]]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Y</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">]</span>
@@ -1640,69 +1654,148 @@ can be set with the hyperparameters <code class="docutils literal notranslate"><
 <span class="go">array([0.49999993, 0.49999993])</span>
 </pre></div>
 </div>
-<p>Due to the Bayesian framework, the weights found are slightly different from the
+<p>Due to the regularization, the coefficients are slightly different from the
 ones found by <a class="reference internal" href="#ordinary-least-squares"><span class="std std-ref">Ordinary Least Squares</span></a>. However, Bayesian Ridge Regression
 is more robust to ill-posed problems.</p>
 <p class="rubric">Examples</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../auto_examples/linear_model/plot_bayesian_ridge_curvefit.html#sphx-glr-auto-examples-linear-model-plot-bayesian-ridge-curvefit-py"><span class="std std-ref">Curve Fitting with Bayesian Ridge Regression</span></a></p></li>
 </ul>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-8">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-5">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-5" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">To simplify the math, we assume here no intercept, and <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">X</span></code> are mean
+centered.</p>
+<p class="sd-card-text">For given precisions <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span>, the posterior distribution
+of the coefficients is Gaussian, <span class="math notranslate nohighlight">\(p(w|X, y, \alpha, \lambda) =
+\mathcal{N}(w|\mu, \Sigma)\)</span>, with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\Sigma &amp;= (\lambda \mathbf{I} + \alpha X^T X)^{-1} \\
+\mu &amp;= \alpha \Sigma X^T y\end{split}\]</div>
+<p class="sd-card-text">After the fit, the mean <span class="math notranslate nohighlight">\(\mu\)</span> is available as <code class="docutils literal notranslate"><span class="pre">coef_</span></code> and <span class="math notranslate nohighlight">\(\Sigma\)</span> as
+<code class="docutils literal notranslate"><span class="pre">sigma_</span></code>.</p>
+<p class="sd-card-text">The objective function to maximize with respect to <span class="math notranslate nohighlight">\(\alpha\)</span> and
+<span class="math notranslate nohighlight">\(\lambda\)</span> is, up to a constant, the log marginal likelihood including the
+contribution of the gamma priors:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathcal{L}(\alpha, \lambda) = &amp; \frac{1}{2} \left(
+  n_{\text{samples}} \log \alpha + n_{\text{features}} \log \lambda
+  - \alpha ||X \mu - y||_2^2 - \lambda ||\mu||_2^2 + \log \det \Sigma
+  \right) \\
+  &amp; + \alpha_1 \log \alpha - \alpha_2 \alpha
+    + \lambda_1 \log \lambda - \lambda_2 \lambda\end{split}\]</div>
+<p class="sd-card-text">Its value at each iteration is stored in the attribute <code class="docutils literal notranslate"><span class="pre">scores_</span></code> if
+<code class="docutils literal notranslate"><span class="pre">compute_score=True</span></code>. Each iteration first computes <span class="math notranslate nohighlight">\(\mu\)</span> for the current
+values of <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\lambda\)</span> and then updates</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\gamma &amp;= n_{\text{features}} - \lambda \operatorname{tr}(\Sigma) \\
+\lambda &amp;= \frac{\gamma + 2 \lambda_1}{||\mu||_2^2 + 2 \lambda_2} \\
+\alpha &amp;= \frac{n_{\text{samples}} - \gamma + 2 \alpha_1}
+               {||X \mu - y||_2^2 + 2 \alpha_2}\end{split}\]</div>
+<p class="sd-card-text">Here, <span class="math notranslate nohighlight">\(\alpha_1\)</span>, <span class="math notranslate nohighlight">\(\alpha_2\)</span>, <span class="math notranslate nohighlight">\(\lambda_1\)</span> and <span class="math notranslate nohighlight">\(\lambda_2\)</span>
+denote the hyperparameters <code class="docutils literal notranslate"><span class="pre">alpha_1</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_2</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda_1</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_2</span></code>.
+The quantity <span class="math notranslate nohighlight">\(\gamma\)</span>, with <span class="math notranslate nohighlight">\(0 \leq \gamma \leq n_{\text{features}}\)</span>, can
+be interpreted as the effective number of coefficients that are determined by the
+data. The iteration stops once the change of the coefficients is smaller than
+<code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p>
+<p class="sd-card-text">For a new sample <span class="math notranslate nohighlight">\(x\)</span>, the predictive distribution is Gaussian with mean
+<span class="math notranslate nohighlight">\(x^T \mu\)</span> and variance</p>
+<div class="math notranslate nohighlight">
+\[\sigma^2(x) = \frac{1}{\alpha} + x^T \Sigma x\]</div>
+<p class="sd-card-text">The first term is the estimated variance of the noise, the second one stems from the
+uncertainty of the coefficients. <code class="docutils literal notranslate"><span class="pre">predict(X,</span> <span class="pre">return_std=True)</span></code> returns
+<span class="math notranslate nohighlight">\(\sigma(x)\)</span> as second output.</p>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-8">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">References<a class="headerlink" href="#references-8" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">The algorithm is based on the first two references. For an introduction, see
+Sections 3.3 (Bayesian linear regression) and 3.5 (evidence approximation) of the
+third one.</p>
 <ul class="simple">
-<li><p>Section 3.3 in Christopher M. Bishop: Pattern Recognition and Machine Learning, 2006</p></li>
-<li><p>David J. C. MacKay, <a class="reference external" href="https://citeseerx.ist.psu.edu/doc_view/pid/b14c7cc3686e82ba40653c6dff178356a33e5e2c">Bayesian Interpolation</a>, 1992.</p></li>
-<li><p>Michael E. Tipping, <a class="reference external" href="https://www.jmlr.org/papers/volume1/tipping01a/tipping01a.pdf">Sparse Bayesian Learning and the Relevance Vector Machine</a>, 2001.</p></li>
+<li><p><a class="reference external" href="https://doi.org/10.1162/neco.1992.4.3.415">MacKay, D. J. C. (1992). Bayesian Interpolation.
+Neural Computation, 4(3), 415-447.</a></p></li>
+<li><p>Tipping, M. E. (2001). <a class="reference external" href="https://www.jmlr.org/papers/volume1/tipping01a/tipping01a.pdf">Sparse Bayesian Learning and the Relevance Vector Machine</a>.
+Journal of Machine Learning Research, 1, 211-244.</p></li>
+<li><p>Bishop, C. M. (2006). Pattern Recognition and Machine Learning. Springer.</p></li>
 </ul>
 </div>
 </details></section>
 <section id="automatic-relevance-determination-ard">
 <span id="automatic-relevance-determination"></span><h3><span class="section-number">1.1.10.2. </span>Automatic Relevance Determination - ARD<a class="headerlink" href="#automatic-relevance-determination-ard" title="Link to this heading">#</a></h3>
-<p>The Automatic Relevance Determination (as being implemented in
-<a class="reference internal" href="generated/sklearn.linear_model.ARDRegression.html#sklearn.linear_model.ARDRegression" title="sklearn.linear_model.ARDRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARDRegression</span></code></a>) is a kind of linear model which is very similar to the
-<a class="reference internal" href="#id14">Bayesian Ridge Regression</a>, but that leads to sparser coefficients <span class="math notranslate nohighlight">\(w\)</span>
-<a class="footnote-reference brackets" href="#id19" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id20" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
-<p><a class="reference internal" href="generated/sklearn.linear_model.ARDRegression.html#sklearn.linear_model.ARDRegression" title="sklearn.linear_model.ARDRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARDRegression</span></code></a> poses a different prior over <span class="math notranslate nohighlight">\(w\)</span>: it drops
-the spherical Gaussian distribution for a centered elliptic Gaussian
-distribution. This means each coefficient <span class="math notranslate nohighlight">\(w_{i}\)</span> can itself be drawn from
-a Gaussian distribution, centered on zero and with a precision
-<span class="math notranslate nohighlight">\(\lambda_{i}\)</span>:</p>
+<p>Automatic Relevance Determination, implemented in <a class="reference internal" href="generated/sklearn.linear_model.ARDRegression.html#sklearn.linear_model.ARDRegression" title="sklearn.linear_model.ARDRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARDRegression</span></code></a>, is very
+similar to <a class="reference internal" href="#id14">Bayesian Ridge Regression</a>, but leads to sparser coefficients <span class="math notranslate nohighlight">\(w\)</span>.</p>
+<p><a class="reference internal" href="generated/sklearn.linear_model.ARDRegression.html#sklearn.linear_model.ARDRegression" title="sklearn.linear_model.ARDRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARDRegression</span></code></a> poses a different prior over <span class="math notranslate nohighlight">\(w\)</span>: it replaces the
+spherical Gaussian distribution by a centered elliptic one, in which each coefficient
+<span class="math notranslate nohighlight">\(w_{i}\)</span> has its own precision <span class="math notranslate nohighlight">\(\lambda_{i}\)</span>:</p>
 <div class="math notranslate nohighlight">
 \[p(w|\lambda) = \mathcal{N}(w|0,A^{-1})\]</div>
-<p>with <span class="math notranslate nohighlight">\(A\)</span> being a positive definite diagonal matrix and
-<span class="math notranslate nohighlight">\(\text{diag}(A) = \lambda = \{\lambda_{1},...,\lambda_{p}\}\)</span>.</p>
-<p>In contrast to the <a class="reference internal" href="#id14">Bayesian Ridge Regression</a>, each coordinate of
-<span class="math notranslate nohighlight">\(w_{i}\)</span> has its own standard deviation <span class="math notranslate nohighlight">\(\frac{1}{\lambda_i}\)</span>. The
-prior over all <span class="math notranslate nohighlight">\(\lambda_i\)</span> is chosen to be the same gamma distribution
-given by the hyperparameters <span class="math notranslate nohighlight">\(\lambda_1\)</span> and <span class="math notranslate nohighlight">\(\lambda_2\)</span>.</p>
+<p>with <span class="math notranslate nohighlight">\(A\)</span> being a positive definite diagonal matrix with the precisions
+<span class="math notranslate nohighlight">\(\lambda_{i}\)</span> on its diagonal. The prior over all <span class="math notranslate nohighlight">\(\lambda_i\)</span> is chosen to
+be the same gamma distribution given by the hyperparameters <code class="docutils literal notranslate"><span class="pre">lambda_1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">lambda_2</span></code>.</p>
+<p>Sparsity arises because, when maximizing the marginal likelihood, the precisions
+<span class="math notranslate nohighlight">\(\lambda_i\)</span> of features that do not help to explain the target grow very large.
+This forces the corresponding coefficients towards zero. In <a class="reference internal" href="generated/sklearn.linear_model.ARDRegression.html#sklearn.linear_model.ARDRegression" title="sklearn.linear_model.ARDRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARDRegression</span></code></a>,
+features whose precision exceeds <code class="docutils literal notranslate"><span class="pre">threshold_lambda</span></code> are removed from the model and
+their coefficients are set exactly to zero. Similar to
+<a class="reference internal" href="#id14">Bayesian Ridge Regression</a>, the standard deviation of the predictions is available
+via <code class="docutils literal notranslate"><span class="pre">predict(X,</span> <span class="pre">return_std=True)</span></code>.</p>
 <p>ARD is also known in the literature as <em>Sparse Bayesian Learning</em> and <em>Relevance
-Vector Machine</em> <a class="footnote-reference brackets" href="#id21" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id23" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.</p>
-<p>See <a class="reference internal" href="../auto_examples/linear_model/plot_ard.html#sphx-glr-auto-examples-linear-model-plot-ard-py"><span class="std std-ref">Comparing Linear Bayesian Regressors</span></a> for a worked-out comparison between ARD and <a class="reference internal" href="#id14">Bayesian Ridge Regression</a>.</p>
-<p>See <a class="reference internal" href="../auto_examples/linear_model/plot_lasso_and_elasticnet.html#sphx-glr-auto-examples-linear-model-plot-lasso-and-elasticnet-py"><span class="std std-ref">L1-based models for Sparse Signals</span></a> for a comparison between various methods - Lasso, ARD and ElasticNet - on correlated data.</p>
-<p class="rubric">References</p>
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="id19" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">1</a><span class="fn-bracket">]</span></span>
-<p>Christopher M. Bishop: Pattern Recognition and Machine Learning, Chapter 7.2.1</p>
-</aside>
-<aside class="footnote brackets" id="id20" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">2</a><span class="fn-bracket">]</span></span>
-<p>David Wipf and Srikantan Nagarajan: <a class="reference external" href="https://papers.nips.cc/paper/3372-a-new-view-of-automatic-relevance-determination.pdf">A New View of Automatic Relevance Determination</a></p>
-</aside>
-<aside class="footnote brackets" id="id21" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">3</a><span class="fn-bracket">]</span></span>
-<p>Michael E. Tipping: <a class="reference external" href="https://www.jmlr.org/papers/volume1/tipping01a/tipping01a.pdf">Sparse Bayesian Learning and the Relevance Vector Machine</a></p>
-</aside>
-<aside class="footnote brackets" id="id23" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">4</a><span class="fn-bracket">]</span></span>
-<p>Tristan Fletcher: <a class="reference external" href="https://citeseerx.ist.psu.edu/document?repid=rep1&amp;type=pdf&amp;doi=3dc9d625404fdfef6eaccc3babddefe4c176abd4">Relevance Vector Machines Explained</a></p>
-</aside>
-</aside>
-</section>
+Vector Machine</em>.</p>
+<p class="rubric">Examples</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../auto_examples/linear_model/plot_ard.html#sphx-glr-auto-examples-linear-model-plot-ard-py"><span class="std std-ref">Comparing Linear Bayesian Regressors</span></a> for a worked-out comparison
+between ARD and <a class="reference internal" href="#id14">Bayesian Ridge Regression</a>.</p></li>
+<li><p><a class="reference internal" href="../auto_examples/linear_model/plot_lasso_and_elasticnet.html#sphx-glr-auto-examples-linear-model-plot-lasso-and-elasticnet-py"><span class="std std-ref">L1-based models for Sparse Signals</span></a> for a
+comparison between various methods - Lasso, ARD and ElasticNet - on correlated data.</p></li>
+</ul>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-6">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-6" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">To simplify the math, we assume here no intercept, and <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">X</span></code> are mean
+centered.</p>
+<p class="sd-card-text">The posterior distribution of the coefficients is Gaussian with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\Sigma &amp;= (A + \alpha X^T X)^{-1} \\
+\mu &amp;= \alpha \Sigma X^T y\end{split}\]</div>
+<p class="sd-card-text">restricted to the features that are still part of the model. Each iteration
+computes <span class="math notranslate nohighlight">\(\Sigma\)</span> and <span class="math notranslate nohighlight">\(\mu\)</span> for the current values of <span class="math notranslate nohighlight">\(\alpha\)</span> and
+<span class="math notranslate nohighlight">\(\lambda_i\)</span> and then updates</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\gamma_i &amp;= 1 - \lambda_i \Sigma_{ii} \\
+\lambda_i &amp;= \frac{\gamma_i + 2 \lambda_1}{\mu_i^2 + 2 \lambda_2} \\
+\alpha &amp;= \frac{n_{\text{samples}} - \sum_i \gamma_i + 2 \alpha_1}
+               {||X \mu - y||_2^2 + 2 \alpha_2}\end{split}\]</div>
+<p class="sd-card-text">Here, <span class="math notranslate nohighlight">\(\lambda_1\)</span> and <span class="math notranslate nohighlight">\(\lambda_2\)</span> in the update of <span class="math notranslate nohighlight">\(\lambda_i\)</span>
+denote the hyperparameters <code class="docutils literal notranslate"><span class="pre">lambda_1</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_2</span></code>.
+Afterwards, features with <span class="math notranslate nohighlight">\(\lambda_i \geq \text{threshold_lambda}\)</span> are removed.
+Note that every iteration requires the inversion of a square matrix of size at most
+<code class="docutils literal notranslate"><span class="pre">min(n_samples,</span> <span class="pre">n_features)</span></code>.</p>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-9">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">References<a class="headerlink" href="#references-9" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">The first reference is one of the original works on the ARD prior and discusses it
+in the context of neural networks. The second one introduces the algorithm under the
+name relevance vector machine, the third one is a tutorial on it. The fourth one gives
+a textbook treatment in Sections 7.2.1 and 7.2.2. The last one relates ARD to maximum
+a posteriori estimation with sparsity-inducing penalties like the Lasso.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://doi.org/10.1007/978-1-4612-0745-0">Neal, R. M. (1996). Bayesian Learning for Neural Networks.
+Lecture Notes in Statistics. Springer New York.</a></p></li>
+<li><p>Tipping, M. E. (2001). <a class="reference external" href="https://www.jmlr.org/papers/volume1/tipping01a/tipping01a.pdf">Sparse Bayesian Learning and the Relevance Vector Machine</a>.
+Journal of Machine Learning Research, 1, 211-244.</p></li>
+<li><p>Fletcher, T. (2010). <a class="reference external" href="https://citeseerx.ist.psu.edu/document?repid=rep1&amp;type=pdf&amp;doi=3dc9d625404fdfef6eaccc3babddefe4c176abd4">Relevance Vector Machines Explained</a>.</p></li>
+<li><p>Bishop, C. M. (2006). Pattern Recognition and Machine Learning. Springer.</p></li>
+<li><p>Wipf, D. and Nagarajan, S. (2007). <a class="reference external" href="https://papers.nips.cc/paper/3372-a-new-view-of-automatic-relevance-determination.pdf">A New View of Automatic Relevance Determination</a>.
+Advances in Neural Information Processing Systems 20.</p></li>
+</ul>
+</div>
+</details></section>
 </section>
 <section id="logistic-regression">
-<span id="id24"></span><h2><span class="section-number">1.1.11. </span>Logistic regression<a class="headerlink" href="#logistic-regression" title="Link to this heading">#</a></h2>
+<span id="id16"></span><h2><span class="section-number">1.1.11. </span>Logistic regression<a class="headerlink" href="#logistic-regression" title="Link to this heading">#</a></h2>
 <p>The logistic regression is implemented in <a class="reference internal" href="generated/sklearn.linear_model.LogisticRegression.html#sklearn.linear_model.LogisticRegression" title="sklearn.linear_model.LogisticRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticRegression</span></code></a>. Despite
 its name, it is implemented as a linear model for classification rather than
 regression in terms of the scikit-learn/ML nomenclature. The logistic
@@ -1802,13 +1895,13 @@ using only <span class="math notranslate nohighlight">\(K-1\)</span> weight vect
 determined by the other class probabilities by leveraging the fact that all
 class probabilities must sum to one. We deliberately choose to overparameterize the model
 using <span class="math notranslate nohighlight">\(K\)</span> weight vectors for ease of implementation and to preserve the
-symmetrical inductive bias regarding ordering of classes, see <a class="footnote-reference brackets" href="#id37" id="id25" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a>. This effect becomes
+symmetrical inductive bias regarding ordering of classes, see <a class="footnote-reference brackets" href="#id29" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a>. This effect becomes
 especially important when using regularization. The choice of overparameterization can be
-detrimental for unpenalized models since then the solution may not be unique, as shown in <a class="footnote-reference brackets" href="#id37" id="id26" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a>.</p>
+detrimental for unpenalized models since then the solution may not be unique, as shown in <a class="footnote-reference brackets" href="#id29" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></a>.</p>
 </div>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-5">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-7">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-5" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-7" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">Let <span class="math notranslate nohighlight">\(y_i \in \{1, \ldots, K\}\)</span> be the label (ordinal) encoded target variable for observation <span class="math notranslate nohighlight">\(i\)</span>.
 Instead of a single coefficient vector, we now have
 a matrix of coefficients <span class="math notranslate nohighlight">\(W\)</span> where each row vector <span class="math notranslate nohighlight">\(W_k\)</span> corresponds to class
@@ -1972,9 +2065,9 @@ For large datasets the “saga” solver is usually faster (than “lbfgs”), i
 for low precision (high <code class="docutils literal notranslate"><span class="pre">tol</span></code>).
 For large dataset, you may also consider using <a class="reference internal" href="generated/sklearn.linear_model.SGDClassifier.html#sklearn.linear_model.SGDClassifier" title="sklearn.linear_model.SGDClassifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">SGDClassifier</span></code></a>
 with <code class="docutils literal notranslate"><span class="pre">loss=&quot;log_loss&quot;</span></code>, which might be even faster but requires more tuning.</p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-9">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-10">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">References<a class="headerlink" href="#references-9" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">References<a class="headerlink" href="#references-10" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">The following references explain some of the solvers.</p>
 <ul class="simple">
 <li><p>For “lbfgs”, see documentation of
@@ -2029,16 +2122,16 @@ to get a non “null” (all feature weights to zero) model.</p></li>
 <li><p>The “lbfgs”, “newton-cg”, “newton-cholesky” and “sag” solvers only support
 <span class="math notranslate nohighlight">\(\ell_2\)</span> regularization or no regularization, and are found to converge
 faster for some high-dimensional data. These solvers (and “saga”)
-learn a true multinomial logistic regression model <a class="footnote-reference brackets" href="#id32" id="id27" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.</p></li>
-<li><p>The “sag” solver uses Stochastic Average Gradient descent <a class="footnote-reference brackets" href="#id33" id="id28" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. It is faster
+learn a true multinomial logistic regression model <a class="footnote-reference brackets" href="#id24" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.</p></li>
+<li><p>The “sag” solver uses Stochastic Average Gradient descent <a class="footnote-reference brackets" href="#id25" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>. It is faster
 than other solvers for large datasets, when both the number of samples and the
 number of features are large.</p></li>
-<li><p>The “saga” solver <a class="footnote-reference brackets" href="#id34" id="id29" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> is a variant of “sag” that also supports the non-smooth
+<li><p>The “saga” solver <a class="footnote-reference brackets" href="#id26" id="id21" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> is a variant of “sag” that also supports the non-smooth
 <span class="math notranslate nohighlight">\(\ell_1\)</span> penalty (<code class="docutils literal notranslate"><span class="pre">l1_ratio=1</span></code>). This is therefore the solver of choice for
 sparse multinomial logistic regression. It is also the only solver that supports
 Elastic-Net (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">l1_ratio</span> <span class="pre">&lt;</span> <span class="pre">1</span></code>).</p></li>
 <li><p>The “lbfgs” is an optimization algorithm that approximates the
-Broyden–Fletcher–Goldfarb–Shanno algorithm <a class="footnote-reference brackets" href="#id35" id="id30" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, which belongs to
+Broyden–Fletcher–Goldfarb–Shanno algorithm <a class="footnote-reference brackets" href="#id27" id="id22" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, which belongs to
 quasi-Newton methods. As such, it can deal with a wide range of different training
 data and is therefore the default solver. Its performance, however, suffers on poorly
 scaled datasets and on datasets with one-hot encoded categorical features with rare
@@ -2050,34 +2143,34 @@ but has a few shortcomings: Only <span class="math notranslate nohighlight">\(\e
 Furthermore, because the Hessian matrix is explicitly computed, the memory usage
 has a quadratic dependency on <code class="docutils literal notranslate"><span class="pre">n_features</span></code> as well as on <code class="docutils literal notranslate"><span class="pre">n_classes</span></code>.</p></li>
 </ul>
-<p class="sd-card-text">For a comparison of some of these solvers, see <a class="footnote-reference brackets" href="#id36" id="id31" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>.</p>
+<p class="sd-card-text">For a comparison of some of these solvers, see <a class="footnote-reference brackets" href="#id28" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
-<aside class="footnote brackets" id="id32" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id27">5</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id24" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id19">5</a><span class="fn-bracket">]</span></span>
 <p>Christopher M. Bishop: Pattern Recognition and Machine Learning, Chapter 4.3.4</p>
 </aside>
-<aside class="footnote brackets" id="id33" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id28">6</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id25" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id20">6</a><span class="fn-bracket">]</span></span>
 <p>Mark Schmidt, Nicolas Le Roux, and Francis Bach: <a class="reference external" href="https://hal.inria.fr/hal-00860051/document">Minimizing Finite Sums with the Stochastic Average Gradient.</a></p>
 </aside>
-<aside class="footnote brackets" id="id34" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id29">7</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id26" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id21">7</a><span class="fn-bracket">]</span></span>
 <p>Aaron Defazio, Francis Bach, Simon Lacoste-Julien:
 <a class="reference external" href="https://arxiv.org/abs/1407.0202">SAGA: A Fast Incremental Gradient Method With Support for
 Non-Strongly Convex Composite Objectives.</a></p>
 </aside>
-<aside class="footnote brackets" id="id35" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id30">8</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id27" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id22">8</a><span class="fn-bracket">]</span></span>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm">https://en.wikipedia.org/wiki/Broyden%E2%80%93Fletcher%E2%80%93Goldfarb%E2%80%93Shanno_algorithm</a></p>
 </aside>
-<aside class="footnote brackets" id="id36" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id31">9</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id28" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id23">9</a><span class="fn-bracket">]</span></span>
 <p>Thomas P. Minka <a class="reference external" href="https://tminka.github.io/papers/logreg/minka-logreg.pdf">“A comparison of numerical optimizers for logistic regression”</a></p>
 </aside>
-<aside class="footnote brackets" id="id37" role="doc-footnote">
+<aside class="footnote brackets" id="id29" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>16<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id25">1</a>,<a role="doc-backlink" href="#id26">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id17">1</a>,<a role="doc-backlink" href="#id18">2</a>)</span>
 <p><a class="reference external" href="https://arxiv.org/abs/1311.6529">Simon, Noah, J. Friedman and T. Hastie.
 “A Blockwise Descent Algorithm for Group-penalized Multiresponse and
 Multinomial Regression.”</a></p>
@@ -2108,16 +2201,16 @@ to warm-starting (see <a class="reference internal" href="../glossary.html#term-
 </section>
 </section>
 <section id="generalized-linear-models">
-<span id="generalized-linear-regression"></span><span id="id38"></span><h2><span class="section-number">1.1.12. </span>Generalized Linear Models<a class="headerlink" href="#generalized-linear-models" title="Link to this heading">#</a></h2>
+<span id="generalized-linear-regression"></span><span id="id30"></span><h2><span class="section-number">1.1.12. </span>Generalized Linear Models<a class="headerlink" href="#generalized-linear-models" title="Link to this heading">#</a></h2>
 <p>Generalized Linear Models (GLM) extend linear models in two ways
-<a class="footnote-reference brackets" href="#id41" id="id39" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>. First, the predicted values <span class="math notranslate nohighlight">\(\hat{y}\)</span> are linked to a linear
+<a class="footnote-reference brackets" href="#id33" id="id31" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>. First, the predicted values <span class="math notranslate nohighlight">\(\hat{y}\)</span> are linked to a linear
 combination of the input variables <span class="math notranslate nohighlight">\(X\)</span> via an inverse link function
 <span class="math notranslate nohighlight">\(h\)</span> as</p>
 <div class="math notranslate nohighlight">
 \[\hat{y}(w, X) = h(Xw).\]</div>
 <p>Secondly, the squared loss function is replaced by the unit deviance
 <span class="math notranslate nohighlight">\(d\)</span> of a distribution in the exponential family (or more precisely, a
-reproductive exponential dispersion model (EDM) <a class="footnote-reference brackets" href="#id42" id="id40" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>).</p>
+reproductive exponential dispersion model (EDM) <a class="footnote-reference brackets" href="#id34" id="id32" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>).</p>
 <p>The minimization problem becomes:</p>
 <div class="math notranslate nohighlight">
 \[\min_{w} \frac{1}{2 n_{\text{samples}}} \sum_i d(y_i, \hat{y}_i) + \frac{\alpha}{2} ||w||_2^2,\]</div>
@@ -2161,7 +2254,7 @@ provided, the average becomes a weighted average.</p>
 </div>
 <p>The Probability Density Functions (PDF) of these distributions are illustrated
 in the following figure,</p>
-<figure class="align-center" id="id48">
+<figure class="align-center" id="id40">
 <a class="reference internal image-reference" href="../_images/poisson_gamma_tweedie_distributions.png"><img alt="../_images/poisson_gamma_tweedie_distributions.png" height="350" src="../_images/poisson_gamma_tweedie_distributions.png" width="1200" />
 </a>
 <figcaption>
@@ -2169,7 +2262,7 @@ in the following figure,</p>
 distributions with different mean values (<span class="math notranslate nohighlight">\(\mu\)</span>). Observe the point
 mass at <span class="math notranslate nohighlight">\(Y=0\)</span> for the Poisson distribution and the Tweedie (power=1.5)
 distribution, but not for the Gamma distribution which has a strictly
-positive target domain.</span><a class="headerlink" href="#id48" title="Link to this image">#</a></p>
+positive target domain.</span><a class="headerlink" href="#id40" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The Bernoulli distribution is a discrete probability distribution modelling a
@@ -2218,13 +2311,13 @@ namely Business News, Politics and Entertainment news (Categorical).</p></li>
 </div>
 </details><p class="rubric">References</p>
 <aside class="footnote-list brackets">
-<aside class="footnote brackets" id="id41" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id39">10</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id33" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id31">10</a><span class="fn-bracket">]</span></span>
 <p>McCullagh, Peter; Nelder, John (1989). Generalized Linear Models,
 Second Edition. Boca Raton: Chapman and Hall/CRC. ISBN 0-412-31760-5.</p>
 </aside>
-<aside class="footnote brackets" id="id42" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id40">11</a><span class="fn-bracket">]</span></span>
+<aside class="footnote brackets" id="id34" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id32">11</a><span class="fn-bracket">]</span></span>
 <p>Jørgensen, B. (1992). The theory of exponential dispersion models
 and analysis of deviance. Monografias de matemática, no. 51.  See also
 <a class="reference external" href="https://en.wikipedia.org/wiki/Exponential_dispersion_model">Exponential dispersion model.</a></p>
@@ -2301,7 +2394,7 @@ fits a logistic regression model,
 while with <code class="docutils literal notranslate"><span class="pre">loss=&quot;hinge&quot;</span></code> it fits a linear support vector machine (SVM).</p>
 <p>You can refer to the dedicated <a class="reference internal" href="sgd.html#sgd"><span class="std std-ref">Stochastic Gradient Descent</span></a> documentation section for more details.</p>
 <section id="perceptron">
-<span id="id43"></span><h3><span class="section-number">1.1.13.1. </span>Perceptron<a class="headerlink" href="#perceptron" title="Link to this heading">#</a></h3>
+<span id="id35"></span><h3><span class="section-number">1.1.13.1. </span>Perceptron<a class="headerlink" href="#perceptron" title="Link to this heading">#</a></h3>
 <p>The <a class="reference internal" href="generated/sklearn.linear_model.Perceptron.html#sklearn.linear_model.Perceptron" title="sklearn.linear_model.Perceptron"><code class="xref py py-class docutils literal notranslate"><span class="pre">Perceptron</span></code></a> is another simple classification algorithm suitable for
 large scale learning and derives from SGD. By default:</p>
 <ul class="simple">
@@ -2329,9 +2422,9 @@ reference paper).</p>
 be used for PA-I or with <code class="docutils literal notranslate"><span class="pre">learning_rate=&quot;pa2&quot;</span></code> for PA-II. For regression,
 <code class="xref py py-class docutils literal notranslate"><span class="pre">SGDRegressor(loss=&quot;epsilon_insensitive&quot;,</span> <span class="pre">penalty=None,</span> <span class="pre">learning_rate=&quot;pa1&quot;,</span>
 <span class="pre">eta0=1.0)</span></code> can be used for PA-I or with <code class="docutils literal notranslate"><span class="pre">learning_rate=&quot;pa2&quot;</span></code> for PA-II.</p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-10">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-11">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">References<a class="headerlink" href="#references-10" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">References<a class="headerlink" href="#references-11" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <ul class="simple">
 <li><p>Crammer, K., Dekel, O., Keshet, J., Shalev-Shwartz, S. and Singer, Y. (2006).
 <a class="reference external" href="https://jmlr.org/papers/volume7/crammer06a/crammer06a.pdf">“Online Passive-Aggressive Algorithms”</a>
@@ -2466,9 +2559,9 @@ needed for identifying degenerate cases, <code class="docutils literal notransla
 is called prior to fitting the model and thus leading to better computational
 performance.</p>
 </div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-11">
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-12">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">References<a class="headerlink" href="#references-11" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">References<a class="headerlink" href="#references-12" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <ul class="simple">
 <li><p><a class="reference external" href="https://en.wikipedia.org/wiki/RANSAC">https://en.wikipedia.org/wiki/RANSAC</a></p></li>
 <li><p><a class="reference external" href="https://www.cs.ait.ac.th/~mdailey/cvreadings/Fischler-RANSAC.pdf">“Random Sample Consensus: A Paradigm for Model Fitting with Applications to
@@ -2508,9 +2601,9 @@ corrupted data of up to 29.3%.</p>
 </a>
 </figure>
 <p class="sd-card-text">The implementation of <a class="reference internal" href="generated/sklearn.linear_model.TheilSenRegressor.html#sklearn.linear_model.TheilSenRegressor" title="sklearn.linear_model.TheilSenRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">TheilSenRegressor</span></code></a> in scikit-learn follows a
-generalization to a multivariate linear regression model <a class="footnote-reference brackets" href="#f1" id="id44" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a> using the
+generalization to a multivariate linear regression model <a class="footnote-reference brackets" href="#f1" id="id36" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> using the
 spatial median which is a generalization of the median to multiple
-dimensions <a class="footnote-reference brackets" href="#f2" id="id45" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a>.</p>
+dimensions <a class="footnote-reference brackets" href="#f2" id="id37" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <p class="sd-card-text">In terms of time and space complexity, Theil-Sen scales according to</p>
 <div class="math notranslate nohighlight">
 \[\binom{n_{\text{samples}}}{n_{\text{subsamples}}}\]</div>
@@ -2521,11 +2614,11 @@ considering only a random subset of all possible combinations.</p>
 <p class="rubric">References</p>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="f1" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id44">13</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id36">1</a><span class="fn-bracket">]</span></span>
 <p>Xin Dang, Hanxiang Peng, Xueqin Wang and Heping Zhang: <a class="reference external" href="http://home.olemiss.edu/~xdang/papers/MTSE.pdf">Theil-Sen Estimators in a Multiple Linear Regression Model.</a></p>
 </aside>
 <aside class="footnote brackets" id="f2" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id45">14</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id37">2</a><span class="fn-bracket">]</span></span>
 <ol class="upperalpha simple" start="20">
 <li><p>Kärkkäinen and S. Äyrämö: <a class="reference external" href="https://users.jyu.fi/~samiayr/pdf/ayramo_eurogen05.pdf">On Computation of Spatial Median for Robust Data Mining.</a></p></li>
 </ol>
@@ -2535,7 +2628,7 @@ considering only a random subset of all possible combinations.</p>
 </div>
 </details></section>
 <section id="huber-regression">
-<span id="id46"></span><h3><span class="section-number">1.1.14.4. </span>Huber Regression<a class="headerlink" href="#huber-regression" title="Link to this heading">#</a></h3>
+<span id="id38"></span><h3><span class="section-number">1.1.14.4. </span>Huber Regression<a class="headerlink" href="#huber-regression" title="Link to this heading">#</a></h3>
 <p>The <a class="reference internal" href="generated/sklearn.linear_model.HuberRegressor.html#sklearn.linear_model.HuberRegressor" title="sklearn.linear_model.HuberRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">HuberRegressor</span></code></a> is different from <a class="reference internal" href="generated/sklearn.linear_model.Ridge.html#sklearn.linear_model.Ridge" title="sklearn.linear_model.Ridge"><code class="xref py py-class docutils literal notranslate"><span class="pre">Ridge</span></code></a> because it applies a
 linear loss to samples that are defined as outliers by the <code class="docutils literal notranslate"><span class="pre">epsilon</span></code> parameter.
 A sample is classified as an inlier if the absolute error of that sample is
@@ -2550,9 +2643,9 @@ but gives a lesser weight to them.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../auto_examples/linear_model/plot_huber_vs_ridge.html#sphx-glr-auto-examples-linear-model-plot-huber-vs-ridge-py"><span class="std std-ref">HuberRegressor vs Ridge on dataset with strong outliers</span></a></p></li>
 </ul>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-6">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-8">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-6" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-8" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text"><a class="reference internal" href="generated/sklearn.linear_model.HuberRegressor.html#sklearn.linear_model.HuberRegressor" title="sklearn.linear_model.HuberRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">HuberRegressor</span></code></a> minimizes</p>
 <div class="math notranslate nohighlight">
 \[\min_{w, \sigma} {\sum_{i=1}^n\left(\sigma + H_{\epsilon}\left(\frac{X_{i}w - y_{i}}{\sigma}\right)\sigma\right) + \alpha {||w||_2}^2}\]</div>
@@ -2588,7 +2681,7 @@ sample on the basis of how much the residual is greater than a certain threshold
 </section>
 </section>
 <section id="quantile-regression">
-<span id="id47"></span><h2><span class="section-number">1.1.15. </span>Quantile Regression<a class="headerlink" href="#quantile-regression" title="Link to this heading">#</a></h2>
+<span id="id39"></span><h2><span class="section-number">1.1.15. </span>Quantile Regression<a class="headerlink" href="#quantile-regression" title="Link to this heading">#</a></h2>
 <p>Quantile regression estimates the median or other quantiles of <span class="math notranslate nohighlight">\(y\)</span>
 conditional on <span class="math notranslate nohighlight">\(X\)</span>, while ordinary least squares (OLS) estimates the
 conditional mean.</p>
@@ -2615,9 +2708,9 @@ problem. The current implementation is based on
 <ul class="simple">
 <li><p><a class="reference internal" href="../auto_examples/linear_model/plot_quantile_regression.html#sphx-glr-auto-examples-linear-model-plot-quantile-regression-py"><span class="std std-ref">Quantile regression</span></a></p></li>
 </ul>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-7">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-9">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-7" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-9" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">As a linear model, the <a class="reference internal" href="generated/sklearn.linear_model.QuantileRegressor.html#sklearn.linear_model.QuantileRegressor" title="sklearn.linear_model.QuantileRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantileRegressor</span></code></a> gives linear predictions
 <span class="math notranslate nohighlight">\(\hat{y}(w, X) = Xw\)</span> for the <span class="math notranslate nohighlight">\(q\)</span>-th quantile, <span class="math notranslate nohighlight">\(q \in (0, 1)\)</span>.
 The weights or coefficients <span class="math notranslate nohighlight">\(w\)</span> are then found by the following
@@ -2640,9 +2733,9 @@ see also <a class="reference internal" href="generated/sklearn.metrics.mean_pinb
 much more robust to outliers than squared error based estimation of the mean.
 Somewhat in between is the <a class="reference internal" href="generated/sklearn.linear_model.HuberRegressor.html#sklearn.linear_model.HuberRegressor" title="sklearn.linear_model.HuberRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">HuberRegressor</span></code></a>.</p>
 </div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-12">
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="references-13">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">References<a class="headerlink" href="#references-12" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">References<a class="headerlink" href="#references-13" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <ul class="simple">
 <li><p>Koenker, R., &amp; Bassett Jr, G. (1978). <a class="reference external" href="https://doi.org/10.2307/1913643">Regression quantiles.
 Econometrica: journal of the Econometric Society, 33-50</a>.</p></li>
@@ -2660,9 +2753,9 @@ Cambridge University Press.</p></li>
 on nonlinear functions of the data.  This approach maintains the generally
 fast performance of linear methods, while allowing them to fit a much wider
 range of data.</p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-8">
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" id="mathematical-details-10">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-8" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text">Mathematical details<a class="headerlink" href="#mathematical-details-10" title="Link to this dropdown">#</a></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">For example, a simple linear regression can be extended by constructing
 <strong>polynomial features</strong> from the coefficients.  In the standard linear
 regression case, you might have a model that looks like this for
