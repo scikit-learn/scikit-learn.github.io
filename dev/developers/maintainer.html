@@ -739,7 +739,7 @@ progress.</p>
 <span class="k">* [ ]</span> Merge the PR and manually trigger the <span class="sb">`publish.yml`</span> workflow in scikit-learn-release
 <span class="k">* [ ]</span> Upload the wheels and source tarball to https://test.pypi.org
 <span class="k">* [ ]</span> Create tag on the main repo
-<span class="k">* [ ]</span> Confirm bot detected at https://github.com/conda-forge/scikit-learn-feedstock
+<span class="k">* [ ]</span> Create a PR on https://github.com/conda-forge/scikit-learn-feedstock
       and wait for merge
 <span class="k">* [ ]</span> Upload the wheels and source tarball to PyPI
 <span class="k">* [ ]</span> Announce on mailing list and on social media platforms (LinkedIn, Bluesky, etc.)
@@ -826,12 +826,19 @@ tag because it will automatically send notifications to all users that follow
 the repo even though the website isn’t updated and wheels aren’t uploaded yet.</p>
 </div>
 </li>
-<li><p>Confirm that the bot has detected the tag on the conda-forge feedstock repository
-<a class="github reference external" href="https://github.com/conda-forge/scikit-learn-feedstock">conda-forge/scikit-learn-feedstock</a>. If not, submit a PR for the
-release, targeting the <code class="docutils literal notranslate"><span class="pre">rc</span></code> branch.
+<li><p>Submit a PR for the release on the conda-forge feedstock repository
+<a class="github reference external" href="https://github.com/conda-forge/scikit-learn-feedstock">conda-forge/scikit-learn-feedstock</a>, targeting the
+<code class="docutils literal notranslate"><span class="pre">rc</span></code> branch. In <code class="docutils literal notranslate"><span class="pre">recipe/recipe.yaml</span></code>,
+update the version and the dependencies if they changed, reset the build number
+to 0, and set <code class="docutils literal notranslate"><span class="pre">sha256</span></code> to the hash of the source archive of the new tag:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>curl<span class="w"> </span>-sL<span class="w"> </span>https://github.com/scikit-learn/scikit-learn/archive/1.11.0rc1.tar.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+</pre></div>
+</div>
+<p>Then comment <code class="docutils literal notranslate"><span class="pre">&#64;conda-forge-admin,</span> <span class="pre">please</span> <span class="pre">rerender</span></code> on the PR.
 Make sure to update the PR such that it will be synchronized with the <code class="docutils literal notranslate"><span class="pre">main</span></code>
 branch. In particular, backport migrations that may have been added since the last
-release.</p></li>
+release.</p>
+</li>
 <li><p>In the same <code class="docutils literal notranslate"><span class="pre">publish.yml</span></code> workflow run, a release team member can
 authorize the upload to <code class="docutils literal notranslate"><span class="pre">PyPI</span></code> <a class="reference external" href="https://pypi.org/">https://pypi.org/</a>.</p>
 <p><strong>Alternatively</strong>, it is possible to collect locally the generated binary wheel
@@ -901,7 +908,7 @@ progress.</p>
 <span class="k">* [ ]</span> Merge the PR and manually trigger the <span class="sb">`publish.yml`</span> workflow in scikit-learn-release
 <span class="k">* [ ]</span> Upload the wheels and source tarball to https://test.pypi.org
 <span class="k">* [ ]</span> Create tag on the main repo
-<span class="k">* [ ]</span> Confirm bot detected at https://github.com/conda-forge/scikit-learn-feedstock
+<span class="k">* [ ]</span> Create a PR on https://github.com/conda-forge/scikit-learn-feedstock
       and wait for merge
 <span class="k">* [ ]</span> Upload the wheels and source tarball to PyPI
 <span class="k">* [ ]</span> Update news and what's new date in main branch
@@ -928,6 +935,14 @@ numpy 2.2.5 is the most recent version, its upper bound should be set to &lt;2.3
 <code class="docutils literal notranslate"><span class="pre">doc/whats_new/1.11.rst</span></code>.
 For a non RC release, push a commit where you:</p>
 <ul>
+<li><p>Remove the <code class="docutils literal notranslate"><span class="pre">Version</span> <span class="pre">1.11.0</span></code> section that was generated for the
+release candidate, i.e. everything between the
+<code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">towncrier</span> <span class="pre">release</span> <span class="pre">notes</span> <span class="pre">start</span></code> line and the
+<code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">rubric::</span> <span class="pre">Code</span> <span class="pre">and</span> <span class="pre">documentation</span> <span class="pre">contributors</span></code> line. Otherwise
+<code class="docutils literal notranslate"><span class="pre">towncrier</span> <span class="pre">build</span></code> adds a second <code class="docutils literal notranslate"><span class="pre">Version</span> <span class="pre">1.11.0</span></code> section. The
+fragments were kept for the release candidate, so the new section contains all
+the entries. Edits made directly in the removed section are lost, so make
+changelog fixes in the fragments instead.</p></li>
 <li><p>Generate the changelog, not keeping the fragments.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>towncrier<span class="w"> </span>build<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.11.0
 </pre></div>
@@ -1000,9 +1015,16 @@ tag because it will automatically send notifications to all users that follow
 the repo even though the website isn’t updated and wheels aren’t uploaded yet.</p>
 </div>
 </li>
-<li><p>Confirm that the bot has detected the tag on the conda-forge feedstock repository
-<a class="github reference external" href="https://github.com/conda-forge/scikit-learn-feedstock">conda-forge/scikit-learn-feedstock</a>. If not, submit a PR for the
-release, targeting the <code class="docutils literal notranslate"><span class="pre">main</span></code> branch.</p></li>
+<li><p>Submit a PR for the release on the conda-forge feedstock repository
+<a class="github reference external" href="https://github.com/conda-forge/scikit-learn-feedstock">conda-forge/scikit-learn-feedstock</a>, targeting the
+<code class="docutils literal notranslate"><span class="pre">main</span></code> branch. In <code class="docutils literal notranslate"><span class="pre">recipe/recipe.yaml</span></code>,
+update the version and the dependencies if they changed, reset the build number
+to 0, and set <code class="docutils literal notranslate"><span class="pre">sha256</span></code> to the hash of the source archive of the new tag:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>curl<span class="w"> </span>-sL<span class="w"> </span>https://github.com/scikit-learn/scikit-learn/archive/1.11.0.tar.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+</pre></div>
+</div>
+<p>Then comment <code class="docutils literal notranslate"><span class="pre">&#64;conda-forge-admin,</span> <span class="pre">please</span> <span class="pre">rerender</span></code> on the PR.</p>
+</li>
 <li><p>In the same <code class="docutils literal notranslate"><span class="pre">publish.yml</span></code> workflow run, a release team member can
 authorize the upload to <code class="docutils literal notranslate"><span class="pre">PyPI</span></code> <a class="reference external" href="https://pypi.org/">https://pypi.org/</a>.</p>
 <p><strong>Alternatively</strong>, it is possible to collect locally the generated binary wheel
@@ -1046,6 +1068,8 @@ needed. These commands will purge the history from the repo.</p>
 <span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/scikit-learn/scikit-learn.github.io.git
 <span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>scikit-learn.github.io
 <span class="gp">$ </span>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>write<span class="w"> </span>git@github.com:scikit-learn/scikit-learn.github.io.git
+<span class="gp">$ </span><span class="c1"># remember the commit we start from, to detect deploys pushed in the meantime</span>
+<span class="gp">$ </span><span class="nv">CLONED</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>main<span class="k">)</span>
 <span class="gp">$ </span><span class="c1"># checkout an orphan branch w/o history</span>
 <span class="gp">$ </span>git<span class="w"> </span>checkout<span class="w"> </span>--orphan<span class="w"> </span>temp_branch
 <span class="gp">$ </span>git<span class="w"> </span>add<span class="w"> </span>-A
@@ -1053,9 +1077,14 @@ needed. These commands will purge the history from the repo.</p>
 <span class="gp">$ </span>git<span class="w"> </span>branch<span class="w"> </span>-D<span class="w"> </span>main
 <span class="gp">$ </span><span class="c1"># rename current branch to main to replace it</span>
 <span class="gp">$ </span>git<span class="w"> </span>branch<span class="w"> </span>-m<span class="w"> </span>main
-<span class="gp">$ </span>git<span class="w"> </span>push<span class="w"> </span>--force<span class="w"> </span>write<span class="w"> </span>main
+<span class="gp">$ </span>git<span class="w"> </span>push<span class="w"> </span>--force-with-lease<span class="o">=</span>main:<span class="nv">$CLONED</span><span class="w"> </span>write<span class="w"> </span>main
 </pre></div>
 </div>
+<p>The documentation builds of CircleCI push to this repository, so <code class="docutils literal notranslate"><span class="pre">main</span></code> can move
+while you are cloning. <code class="docutils literal notranslate"><span class="pre">--force-with-lease</span></code> then rejects the push (“stale info”)
+instead of silently discarding the new deploy. In that case, reset <code class="docutils literal notranslate"><span class="pre">main</span></code> to the
+latest deploy with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">fetch</span> <span class="pre">origin</span> <span class="pre">main</span> <span class="pre">&amp;&amp;</span> <span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">-f</span> <span class="pre">-B</span> <span class="pre">main</span> <span class="pre">origin/main</span></code>
+and repeat the steps from <code class="docutils literal notranslate"><span class="pre">CLONED=...</span></code>.</p>
 </li>
 <li><p>Update the symlink for <code class="docutils literal notranslate"><span class="pre">stable</span></code> and the <code class="docutils literal notranslate"><span class="pre">latestStable</span></code> variable in
 <code class="docutils literal notranslate"><span class="pre">versionwarning.js</span></code> in <a class="github reference external" href="https://github.com/scikit-learn/scikit-learn.github.io">scikit-learn/scikit-learn.github.io</a>.</p>
@@ -1073,6 +1102,12 @@ needed. These commands will purge the history from the repo.</p>
 </pre></div>
 </div>
 </li>
+<li><p>Re-run the documentation build of the latest commit of the <code class="docutils literal notranslate"><span class="pre">main</span></code> branch on
+CircleCI. The version switcher of all documentation versions reads
+<a class="reference external" href="https://scikit-learn.org/dev/_static/versions.json">https://scikit-learn.org/dev/_static/versions.json</a>, which marks the version
+that <code class="docutils literal notranslate"><span class="pre">stable</span></code> points to as the preferred one. This file is only regenerated by
+documentation builds of <code class="docutils literal notranslate"><span class="pre">main</span></code>, so until then the <code class="docutils literal notranslate"><span class="pre">stable</span></code> documentation shows a
+warning banner saying that it is an unstable development version.</p></li>
 <li><p>Publish the release at <a class="github reference external" href="https://github.com/scikit-learn/scikit-learn/releases">scikit-learn/scikit-learn</a> and
 announce it on the mailing list and social networks. Remember to add a link to the
 changelog in the release note. Ideally, only perform this step once the package
@@ -1118,7 +1153,7 @@ progress.</p>
 <span class="k">* [ ]</span> Merge the PR and manually trigger the <span class="sb">`publish.yml`</span> workflow in scikit-learn-release
 <span class="k">* [ ]</span> Upload the wheels and source tarball to https://test.pypi.org
 <span class="k">* [ ]</span> Create tag on the main repo
-<span class="k">* [ ]</span> Confirm bot detected at https://github.com/conda-forge/scikit-learn-feedstock
+<span class="k">* [ ]</span> Create a PR on https://github.com/conda-forge/scikit-learn-feedstock
       and wait for merge
 <span class="k">* [ ]</span> Upload the wheels and source tarball to PyPI
 <span class="k">* [ ]</span> Update news and what's new date in main branch
@@ -1214,9 +1249,16 @@ tag because it will automatically send notifications to all users that follow
 the repo even though the website isn’t updated and wheels aren’t uploaded yet.</p>
 </div>
 </li>
-<li><p>Confirm that the bot has detected the tag on the conda-forge feedstock repository
-<a class="github reference external" href="https://github.com/conda-forge/scikit-learn-feedstock">conda-forge/scikit-learn-feedstock</a>. If not, submit a PR for the
-release, targeting the <code class="docutils literal notranslate"><span class="pre">main</span></code> branch.</p></li>
+<li><p>Submit a PR for the release on the conda-forge feedstock repository
+<a class="github reference external" href="https://github.com/conda-forge/scikit-learn-feedstock">conda-forge/scikit-learn-feedstock</a>, targeting the
+<code class="docutils literal notranslate"><span class="pre">main</span></code> branch. In <code class="docutils literal notranslate"><span class="pre">recipe/recipe.yaml</span></code>,
+update the version and the dependencies if they changed, reset the build number
+to 0, and set <code class="docutils literal notranslate"><span class="pre">sha256</span></code> to the hash of the source archive of the new tag:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>curl<span class="w"> </span>-sL<span class="w"> </span>https://github.com/scikit-learn/scikit-learn/archive/1.10.1.tar.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+</pre></div>
+</div>
+<p>Then comment <code class="docutils literal notranslate"><span class="pre">&#64;conda-forge-admin,</span> <span class="pre">please</span> <span class="pre">rerender</span></code> on the PR.</p>
+</li>
 <li><p>In the same <code class="docutils literal notranslate"><span class="pre">publish.yml</span></code> workflow run, a release team member can
 authorize the upload to <code class="docutils literal notranslate"><span class="pre">PyPI</span></code> <a class="reference external" href="https://pypi.org/">https://pypi.org/</a>.</p>
 <p><strong>Alternatively</strong>, it is possible to collect locally the generated binary wheel
