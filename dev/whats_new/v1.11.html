@@ -691,6 +691,20 @@ future; or a feature will be removed in the future.</p></li>
 <section id="version-1-11-dev0">
 <span id="changes-1-11-dev0"></span><h2>Version 1.11.dev0<a class="headerlink" href="#version-1-11-dev0" title="Link to this heading">#</a></h2>
 <p><strong>December 2026</strong></p>
+<section id="changed-models">
+<h3>Changed models<a class="headerlink" href="#changed-models" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="../modules/generated/sklearn.isotonic.IsotonicRegression.html#sklearn.isotonic.IsotonicRegression" title="sklearn.isotonic.IsotonicRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">isotonic.IsotonicRegression</span></code></a> and <a class="reference internal" href="../modules/generated/sklearn.isotonic.isotonic_regression.html#sklearn.isotonic.isotonic_regression" title="sklearn.isotonic.isotonic_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">isotonic.isotonic_regression</span></code></a>
+replaced a helper function written in Cython by a pure Python function relying on
+numpy. Values of <code class="docutils literal notranslate"><span class="pre">X</span></code> are now only merged if they are exactly equal (or so close
+that the interpolation would overflow) instead of being closer than <code class="docutils literal notranslate"><span class="pre">1e-15</span></code> for
+float64 and <code class="docutils literal notranslate"><span class="pre">1e-6</span></code> for float32. This may result in slightly changed results, in
+particular for float32 <code class="docutils literal notranslate"><span class="pre">X</span></code> with many close values. What is
+gained is a reduced wheel size (less compiled Cython code) and especially for <code class="docutils literal notranslate"><span class="pre">X</span></code> with
+many duplicate values the fit time is improved.
+By <a class="reference external" href="https://github.com/lorentzenchr">Christian Lorentzen</a>. <a class="reference external" href="https://github.com/scikit-learn/scikit-learn/pull/35335">#35335</a></p></li>
+</ul>
+</section>
 <section id="support-for-array-api">
 <h3>Support for Array API<a class="headerlink" href="#support-for-array-api" title="Link to this heading">#</a></h3>
 <p>Additional estimators and functions have been updated to include support for all
@@ -827,6 +841,7 @@ the project since version 1.10, including:</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#version-1-11-dev0">Version 1.11.dev0</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed-models">Changed models</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#support-for-array-api">Support for Array API</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn-ensemble"><code class="xref py py-mod docutils literal notranslate"><span class="pre">sklearn.ensemble</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sklearn-linear-model"><code class="xref py py-mod docutils literal notranslate"><span class="pre">sklearn.linear_model</span></code></a></li>
