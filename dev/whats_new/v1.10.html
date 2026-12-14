@@ -1253,13 +1253,14 @@ now invariant under a rescaling of <code class="docutils literal notranslate"><s
 As a consequence, results of fits with <code class="docutils literal notranslate"><span class="pre">sample_weight</span></code> may change. Fits without
 <code class="docutils literal notranslate"><span class="pre">sample_weight</span></code> are not affected.
 By <a class="reference external" href="https://github.com/lorentzenchr">Christian Lorentzen</a>. <a class="reference external" href="https://github.com/scikit-learn/scikit-learn/pull/35417">#35417</a></p></li>
-<li><p><span class="raw-html"><span class="badge text-bg-danger">Fix</span></span>  The line search of the solvers <code class="docutils literal notranslate"><span class="pre">&quot;newton-cholesky&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;newton-cd&quot;</span></code> and
+<li><p><span class="raw-html"><span class="badge text-bg-danger">Fix</span></span>  Fixed the line search of the solvers <code class="docutils literal notranslate"><span class="pre">&quot;newton-cholesky&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;newton-cd&quot;</span></code> and
 <code class="docutils literal notranslate"><span class="pre">&quot;newton-cd-gram&quot;</span></code> of <a class="reference internal" href="../modules/generated/sklearn.linear_model.LogisticRegression.html#sklearn.linear_model.LogisticRegression" title="sklearn.linear_model.LogisticRegression"><code class="xref py py-class docutils literal notranslate"><span class="pre">linear_model.LogisticRegression</span></code></a>,
 <a class="reference internal" href="../modules/generated/sklearn.linear_model.GammaRegressor.html#sklearn.linear_model.GammaRegressor" title="sklearn.linear_model.GammaRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">linear_model.GammaRegressor</span></code></a>, <a class="reference internal" href="../modules/generated/sklearn.linear_model.PoissonRegressor.html#sklearn.linear_model.PoissonRegressor" title="sklearn.linear_model.PoissonRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">linear_model.PoissonRegressor</span></code></a> and
-<a class="reference internal" href="../modules/generated/sklearn.linear_model.TweedieRegressor.html#sklearn.linear_model.TweedieRegressor" title="sklearn.linear_model.TweedieRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">linear_model.TweedieRegressor</span></code></a> now uses the approximate Armijo condition of
-<a class="reference external" href="https://doi.org/10.1137/030601880">Hager &amp; Zhang (2005)</a> to accept steps for which the change
-of the loss is of the order of machine precision. It replaces the check on the sum
-of absolute gradients.
+<a class="reference internal" href="../modules/generated/sklearn.linear_model.TweedieRegressor.html#sklearn.linear_model.TweedieRegressor" title="sklearn.linear_model.TweedieRegressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">linear_model.TweedieRegressor</span></code></a> for very small values of <code class="docutils literal notranslate"><span class="pre">tol</span></code>. If the loss
+changes only by the order of machine precision, a Newton step is now accepted
+based on the approximate Armijo condition of
+<a class="reference external" href="https://doi.org/10.1137/030601880">Hager &amp; Zhang (2005)</a> instead of the sum of absolute
+gradients.
 Furthermore, if the line search fails, the lbfgs fallback now starts from the
 coefficients before the line search instead of the last rejected trial step.
 By <a class="reference external" href="https://github.com/lorentzenchr">Christian Lorentzen</a>. <a class="reference external" href="https://github.com/scikit-learn/scikit-learn/pull/35489">#35489</a></p></li>
