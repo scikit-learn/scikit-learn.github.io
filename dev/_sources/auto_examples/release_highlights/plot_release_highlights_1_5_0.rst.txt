@@ -251,13 +251,15 @@ solvers for datasets with many data points and few features.
 
 The new solver also accepts sparse input data:
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-147
+.. GENERATED FROM PYTHON SOURCE LINES 140-149
 
 .. code-block:: Python
 
-    from scipy.sparse import random
+    import numpy as np
+    from scipy.sparse import csr_matrix
 
-    X = random(10_000, 100, format="csr", random_state=0)
+    rng = np.random.default_rng(0)
+    X = csr_matrix(rng.random((10_000, 100)) * (rng.random((10_000, 100)) < 0.01))
 
     pca = PCA(n_components=10, svd_solver="covariance_eigh").fit(X)
     print(f"Explained variance: {pca.explained_variance_ratio_.sum():.2f}")
@@ -275,7 +277,7 @@ The new solver also accepts sparse input data:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-156
+.. GENERATED FROM PYTHON SOURCE LINES 150-158
 
 The `"full"` solver has also been improved to use less memory and allows
 faster transformation. The default `svd_solver="auto"` option takes
@@ -286,14 +288,14 @@ Similarly to most other PCA solvers, the new `"covariance_eigh"` solver can leve
 GPU computation if the input data is passed as a PyTorch or CuPy array by
 enabling the experimental support for :ref:`Array API <array_api>`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-162
+.. GENERATED FROM PYTHON SOURCE LINES 160-164
 
 ColumnTransformer is subscriptable
 ----------------------------------
 The transformers of a :class:`~compose.ColumnTransformer` can now be directly
 accessed using indexing by name.
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-177
+.. GENERATED FROM PYTHON SOURCE LINES 164-179
 
 .. code-block:: Python
 
@@ -326,7 +328,7 @@ accessed using indexing by name.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 178-183
+.. GENERATED FROM PYTHON SOURCE LINES 180-185
 
 Custom imputation strategies for the SimpleImputer
 --------------------------------------------------
@@ -334,7 +336,7 @@ Custom imputation strategies for the SimpleImputer
 using a callable that computes a scalar value from the non missing values of
 a column vector.
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-206
+.. GENERATED FROM PYTHON SOURCE LINES 185-208
 
 .. code-block:: Python
 
@@ -379,14 +381,14 @@ a column vector.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-211
+.. GENERATED FROM PYTHON SOURCE LINES 209-213
 
 Pairwise distances with non-numeric arrays
 ------------------------------------------
 :func:`~metrics.pairwise_distances` can now compute distances between
 non-numeric arrays using a callable metric.
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-231
+.. GENERATED FROM PYTHON SOURCE LINES 213-233
 
 .. code-block:: Python
 
@@ -427,7 +429,7 @@ non-numeric arrays using a callable metric.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.373 seconds)
+   **Total running time of the script:** (0 minutes 0.364 seconds)
 
 
 .. _sphx_glr_download_auto_examples_release_highlights_plot_release_highlights_1_5_0.py:
