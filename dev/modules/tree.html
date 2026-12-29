@@ -1246,6 +1246,18 @@ deviance divided by 2.</p>
 <div class="math notranslate nohighlight">
 \[ \begin{align}\begin{aligned}median(y)_m = \underset{y \in Q_m}{\mathrm{median}}(y)\\H(Q_m) = \frac{1}{n_m} \sum_{y \in Q_m} |y - median(y)_m|\end{aligned}\end{align} \]</div>
 <p>Note that it is 3–6× slower to fit than the MSE criterion as of version 1.8.</p>
+<p>Quantile (Pinball) loss:</p>
+<div class="math notranslate nohighlight">
+\[ \begin{align}\begin{aligned}q_{\alpha}(y)_m = \underset{y \in Q_m}{\mathrm{quantile}_{\alpha}}(y)\\H(Q_m) = \frac{1}{n_m} \sum_{y \in Q_m}
+\left(\alpha \max(y - q_{\alpha}(y)_m, 0) +
+(1-\alpha) \max(q_{\alpha}(y)_m - y, 0)\right)\end{aligned}\end{align} \]</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">criterion=&quot;quantile&quot;</span></code> together with the <code class="docutils literal notranslate"><span class="pre">quantile</span></code> parameter to
+choose <span class="math notranslate nohighlight">\(\alpha \in (0, 1)\)</span>. The special case <code class="docutils literal notranslate"><span class="pre">quantile=0.5</span></code> corresponds
+to the median: it gives the same splits and predictions as the MAE criterion,
+but <span class="math notranslate nohighlight">\(H(Q_m)\)</span> is half as large, which matters for
+<code class="docutils literal notranslate"><span class="pre">min_impurity_decrease</span></code> and <code class="docutils literal notranslate"><span class="pre">ccp_alpha</span></code>. As the quantile criterion relies
+on the same implementation as the MAE criterion, it is likewise 3-6 times slower to
+fit than the MSE criterion.</p>
 </section>
 </section>
 <section id="missing-values-support">
