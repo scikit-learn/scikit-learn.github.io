@@ -1147,6 +1147,18 @@ dual scaling</p>
 <p class="sd-card-text">the stopping criterion is</p>
 <div class="math notranslate nohighlight">
 \[G(w, cr) \leq \text{tol} \frac{||y||_2^2}{n_{\text{samples}}}\,.\]</div>
+<p class="sd-card-text">As the squared error is strongly convex in the predictions <span class="math notranslate nohighlight">\(Xw\)</span>, the duality
+gap also bounds the distance between the current predictions and the ones of the
+solution <span class="math notranslate nohighlight">\(w^\star\)</span> on the training data:</p>
+<div class="math notranslate nohighlight">
+\[\frac{1}{n_{\text{samples}}} ||Xw - Xw^\star||_2^2
+\leq 2 (P(w) - P(w^\star)) \leq 2 G(w, v)\,.\]</div>
+<p class="sd-card-text">If the solver has converged, the root mean squared difference of these predictions
+is therefore at most <span class="math notranslate nohighlight">\(\sqrt{2\,\text{tol}}\)</span> times the standard deviation of
+<span class="math notranslate nohighlight">\(y\)</span>, i.e. 1.4% for <code class="docutils literal notranslate"><span class="pre">tol=1e-4</span></code>. Without intercept, <span class="math notranslate nohighlight">\(y\)</span> is not centered
+and the root mean square of <span class="math notranslate nohighlight">\(y\)</span> takes the place of the standard deviation.
+Note that this is the accuracy of the optimization, it does not tell how well the
+model predicts on new data.</p>
 </div>
 </details><p>A clever method to speedup the coordinate descent algorithm is to screen features. The
 idea is to identify and exclude features with solution <span class="math notranslate nohighlight">\(w_j = 0\)</span> as early as
